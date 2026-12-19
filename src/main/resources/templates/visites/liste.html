@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mes visites · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head><body><nav th:replace="~{espace/navigation :: menu}"></nav>
+
+<main class="container">
+  <p class="trail"><a th:href="@{/annonces/catalogue}">Catalogue des locations</a></p>
+  <h1>Mes visites</h1><p class="avis succes" th:if="${succes}" th:text="${succes}"></p>
+  <div class="vide card" th:if="${pagination.empty}"><svg th:replace="~{espace/illustrations :: maison}"></svg>
+    <p>Aucune visite à afficher.</p><a th:if="${agent}" th:href="@{/creneaux-agents}">Ouvrir mon agenda</a>
+    <a th:unless="${agent}" th:href="@{/annonces/catalogue}">Parcourir les offres</a></div>
+  <article class="card detail" th:each="v : ${pagination.content}">
+    <span class="badge" th:text="${v.statut}"></span><h2><a th:href="@{/visites/{id}(id=${v.id})}" th:text="${v.titreAnnonce}"></a></h2>
+    <p th:text="|${#temporals.format(v.debut,'dd/MM/yyyy HH:mm')} – ${#temporals.format(v.fin,'dd/MM/yyyy HH:mm')}|"></p>
+    <p th:if="${v.resultat != null}" th:text="${v.resultat}"></p>
+    <div class="actions">
+      <form th:if="${agent and v.statut.name() == 'DEMANDEE' and v.debut.isAfter(maintenant)}" method="post" th:action="@{/visites/{id}/confirmer(id=${v.id})}"><button>Confirmer</button></form>
+      <form th:if="${agent and v.statut.name() == 'DEMANDEE'}" method="post" th:action="@{/visites/{id}/refuser(id=${v.id})}"><button>Refuser</button></form>
+      <form th:if="${(v.statut.name() == 'DEMANDEE' or v.statut.name() == 'CONFIRMEE') and v.debut.isAfter(maintenant)}" method="post" th:action="@{/visites/{id}/annuler(id=${v.id})}"><button>Annuler</button></form>
+      <form th:if="${agent and v.statut.name() == 'CONFIRMEE' and !v.fin.isAfter(maintenant)}" method="post" th:action="@{/visites/{id}/resultat(id=${v.id})}"><label>Résultat de la visite<textarea name="resultat" maxlength="10000" required></textarea></label><button>Enregistrer le résultat</button></form>
+    </div>
+  </article>
+  <nav class="onglets" aria-label="Pagination">
+    <a th:if="${pagination.hasPrevious()}" th:href="@{/visites(page=${pagination.number-1},taille=${pagination.size})}">Précédent</a>
+    <a th:if="${pagination.hasNext()}" th:href="@{/visites(page=${pagination.number+1},taille=${pagination.size})}">Suivant</a>
+  </nav>
+</main></body></html>

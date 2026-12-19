@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Disponibilités', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}(id=${bien.id})}" th:text="|Retour à ${bien.reference}|"></a>
+		<div class="page-title">
+			<div>
+				<h1>Périodes et disponibilités</h1>
+				<p class="muted">Une période bloquante rend le bien indisponible, dates incluses.</p>
+			</div>
+			<a
+				class="button primary"
+				th:if="${gestionnaire and bien.actif}"
+				th:href="@{/patrimoine/biens/{id}/disponibilites/nouveau(id=${bien.id})}"
+			>Ajouter une période</a>
+		</div>
+		<article class="panel">
+			<h2>Vérifier une disponibilité</h2>
+			<form
+				th:action="@{/patrimoine/biens/{id}/disponibilites/verifier(id=${bien.id})}"
+				th:object="${verification}"
+				method="get"
+				class="form-grid"
+			>
+				<div class="field">
+					<label for="verification-debut">Date de début</label>
+					<input id="verification-debut" type="date" th:field="*{debut}" required aria-describedby="verification-error">
+				</div>
+				<div class="field">
+					<label for="verification-fin">Date de fin (facultative)</label>
+					<input id="verification-fin" type="date" th:field="*{fin}" aria-describedby="verification-error">
+				</div>
+				<div class="wide">
+					<p id="verification-error" class="field-error" th:if="${#fields.hasErrors('*')}" th:errors="*{all}"></p>
+					<button class="button primary" type="submit">Vérifier</button>
+				</div>
+			</form>
+			<p
+				class="alert"
+				th:if="${resultat != null}"
+				th:text="${resultat.disponible ? 'Le bien est disponible sur cette période.' : 'Le bien est indisponible sur cette période (période bloquante ou bien archivé).'}"
+			></p>
+		</article>
+		<div class="panel table-panel">
+			<div th:replace="~{patrimoine/disponibilites/table :: table(${disponibilites},${bien},${gestionnaire})}"></div>
+			<nav th:replace="~{fragments/pagination :: pagination(${disponibilites},${'/patrimoine/biens/' + bien.id + '/disponibilites'})}"></nav>
+		</div>
+	</section>
+</html>

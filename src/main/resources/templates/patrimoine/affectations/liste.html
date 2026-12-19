@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Affectations des agents', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}(id=${bien.id})}" th:text="|Retour à ${bien.reference}|"></a>
+		<div class="page-title">
+			<div>
+				<h1>Agents et affectations</h1>
+				<p class="muted">Les affectations actives et leur historique.</p>
+			</div>
+		</div>
+		<article class="panel" th:if="${bien.actif}">
+			<h2>Affecter un agent</h2>
+			<p class="muted">Une ancienne affectation est réactivée sans créer de doublon.</p>
+			<form
+				th:action="@{/patrimoine/biens/{id}/affectations(id=${bien.id})}"
+				th:object="${form}"
+				method="post"
+				class="form-grid"
+			>
+				<div class="field">
+					<label for="agentId">Agent actif</label>
+					<select id="agentId" th:field="*{agentId}" required aria-describedby="agent-error">
+						<option value="">Choisir un agent</option>
+						<option th:each="a : ${agents}" th:value="${a.id}" th:text="${a.email}"></option>
+					</select>
+					<span id="agent-error" class="field-error" th:errors="*{agentId}"></span>
+				</div>
+				<div class="field align-end">
+					<button class="button primary" type="submit">Affecter l'agent</button>
+				</div>
+			</form>
+			<p class="alert" th:if="${agents.isEmpty()}">Aucun agent actif disponible.</p>
+		</article>
+		<p class="alert" th:unless="${bien.actif}">
+			Le bien est archivé. Les affectations sont conservées sans modification.
+		</p>
+		<div class="panel table-panel">
+			<div th:replace="~{patrimoine/affectations/table :: table(${affectations},${bien})}"></div>
+			<nav th:replace="~{fragments/pagination :: pagination(${affectations},${'/patrimoine/biens/' + bien.id + '/affectations'})}"></nav>
+		</div>
+	</section>
+</html>

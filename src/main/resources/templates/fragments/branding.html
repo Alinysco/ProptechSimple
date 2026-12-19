@@ -1,0 +1,19 @@
+﻿<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:fragment="favicon" rel="icon" type="image/png" sizes="96x96"
+        th:href="@{/images/branding/favicon.png}">
+</head>
+<body>
+  <!-- Emplacements : accueil, connexion, navigation, compact. -->
+  <a th:fragment="logo(emplacement)" class="logo-proptech" th:classappend="|logo-${emplacement}|"
+     th:href="@{/}" aria-label="Accueil PropTech">
+    <picture>
+      <source th:if="${emplacement == 'accueil'}" media="(max-width: 420px)"
+              th:srcset="@{/images/branding/symbole.png}">
+      <img th:with="variante=${emplacement == 'compact' ? 'symbole' : (emplacement == 'accueil' ? 'proptech' : 'proptech-ivoire')}"
+           th:src="@{/images/branding/{nom}.png(nom=${variante})}" alt="PropTech">
+    </picture>
+  </a>
+</body>
+</html>

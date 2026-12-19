@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Documents privés', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}(id=${bien.id})}" th:text="|Retour à ${bien.reference}|"></a>
+		<div class="page-title">
+			<div>
+				<h1>Documents privés</h1>
+				<p class="muted">Les fichiers sont accessibles uniquement après contrôle de vos droits.</p>
+			</div>
+		</div>
+		<article class="panel" th:if="${gestionnaire and bien.actif}">
+			<h2>Ajouter un document</h2>
+			<form
+				th:action="@{/patrimoine/biens/{id}/documents(id=${bien.id})}"
+				method="post"
+				enctype="multipart/form-data"
+				class="form-stack"
+			>
+				<label for="file">Fichier</label>
+				<input
+					id="file"
+					name="file"
+					type="file"
+					th:accept="${allowedTypes}"
+					required
+					aria-describedby="file-help"
+				>
+				<small
+					id="file-help"
+					th:text="|PDF, JPEG ou PNG. Taille maximale : ${#numbers.formatDecimal(maxFileSize / 1048576.0,1,0)} Mo. Le contenu est vérifié côté serveur.|"
+				></small>
+				<button class="button primary" type="submit">Envoyer le document</button>
+			</form>
+		</article>
+		<p class="alert" th:unless="${bien.actif}">
+			Les documents historiques restent téléchargeables. L'ajout et la suppression sont interdits sur une archive.
+		</p>
+		<div class="panel table-panel">
+			<div th:replace="~{patrimoine/documents/table :: table(${documents},${bien},${gestionnaire})}"></div>
+			<nav th:replace="~{fragments/pagination :: pagination(${documents},${'/patrimoine/biens/' + bien.id + '/documents'})}"></nav>
+		</div>
+	</section>
+</html>

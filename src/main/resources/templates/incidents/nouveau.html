@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Signaler un incident')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='nouveau-incident')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="detail-topbar">
+        <a th:href="@{/incidents}" class="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            Retour aux incidents
+        </a>
+    </div>
+
+    <header class="entete">
+        <div>
+            <h1>Signaler un incident</h1>
+            <p class="entete-sous-titre">Déclarez une anomalie sur l'un de vos biens sous contrat actif.</p>
+        </div>
+    </header>
+
+    <div class="layout-split">
+        <section class="card" aria-labelledby="form-incident-titre">
+            <h2 id="form-incident-titre">Informations de l'incident</h2>
+            <p class="muted">Sélectionnez le bien concerné parmi vos contrats actifs et décrivez le problème.</p>
+
+            <form id="form-nouvel-incident" th:action="@{/incidents}" method="post" aria-labelledby="form-incident-titre">
+                <div class="field">
+                    <label for="bienId">Bien concerné *</label>
+                    <select id="bienId" name="bienId" required th:disabled="${#lists.isEmpty(biens)}">
+                        <option th:each="b : ${biens}" th:value="${b.id()}"
+                                th:text="${b.reference() + ' - ' + b.adresse()}"></option>
+                    </select>
+                    <span th:if="${#lists.isEmpty(biens)}" class="field-error" role="alert">
+                        Aucun bien avec contrat actif disponible.
+                    </span>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="field">
+                        <label for="categorie">Catégorie *</label>
+                        <select id="categorie" name="categorie" required>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="#{${'categorie.' + c}}"></option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="priorite">Priorité *</label>
+                        <select id="priorite" name="priorite" required>
+                            <option th:each="p : ${priorites}" th:value="${p}" th:text="#{${'priorite.' + p}}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="description">Description complémentaire *</label>
+                    <textarea id="description" name="description" rows="5" maxlength="2000"
+                              placeholder="Précisez les détails du problème..."
+                              aria-describedby="desc-aide" required></textarea>
+                    <small id="desc-aide">2 000 caractères maximum.</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button primary" th:disabled="${#lists.isEmpty(biens)}">
+                        Envoyer le signalement
+                    </button>
+                    <a th:href="@{/incidents}" class="button subtle">Annuler</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="card recap-card">
+            <div class="recap-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+            </div>
+            <span class="rubrique">Aperçu de la demande</span>
+            <h2>Récapitulatif</h2>
+            <div class="recap-items">
+                <div class="recap-item">
+                    <span>Bien</span>
+                    <strong id="recap-bien">-</strong>
+                </div>
+                <div class="recap-item">
+                    <span>Catégorie</span>
+                    <strong id="recap-categorie">-</strong>
+                </div>
+                <div class="recap-item">
+                    <span>Priorité</span>
+                    <strong id="recap-priorite">-</strong>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Incidents')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='incidents')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <header class="entete">
+        <div>
+            <h1 th:text="${gestionnaire} ? 'Incidents' : 'Mes demandes'"></h1>
+            <p class="entete-sous-titre" th:text="${gestionnaire} ? 'Gérez et suivez les incidents signalés sur le parc immobilier.' : 'Suivez vos demandes de maintenance et leur avancement.'"></p>
+        </div>
+        <a sec:authorize="hasRole('LOCATAIRE')" th:href="@{/incidents/nouveau}" class="action-signature">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Signaler un incident
+        </a>
+    </header>
+
+    <section class="card table-panel" id="incidents-table-root">
+        <div class="table-toolbar" th:unless="${#lists.isEmpty(incidents)}">
+            <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <label class="sr-only" for="filtre-incident-recherche">Rechercher un incident</label>
+                <input id="filtre-incident-recherche" type="search" data-filter-search
+                       placeholder="Rechercher un incident, un bien, un locataire...">
+            </div>
+            <select aria-label="Filtrer par catégorie" data-filter-select="categorie">
+                <option value="">Toutes catégories</option>
+                <option value="PLOMBERIE">Plomberie</option>
+                <option value="ELECTRICITE">Électricité</option>
+                <option value="CHAUFFAGE">Chauffage</option>
+                <option value="SERRURERIE">Serrurerie</option>
+                <option value="AUTRE">Autre</option>
+            </select>
+            <select aria-label="Filtrer par statut" data-filter-select="statut">
+                <option value="">Tous statuts</option>
+                <option value="OUVERT">Ouvert</option>
+                <option value="EN_COURS">En cours</option>
+                <option value="RESOLU">Résolu</option>
+                <option value="CLOTURE">Clôturé</option>
+            </select>
+            <span class="toolbar-count" data-filter-count data-noun="incident(s)"
+                  th:text="${#lists.size(incidents)} + ' incident(s)'"></span>
+        </div>
+
+        <p class="empty-state" th:if="${#lists.isEmpty(incidents)}">Aucun incident enregistré.</p>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Liste des incidents"
+             th:unless="${#lists.isEmpty(incidents)}">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Bien</th>
+                    <th scope="col" th:if="${gestionnaire}">Locataire</th>
+                    <th scope="col">Catégorie</th>
+                    <th scope="col">Priorité</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" class="col-action">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${incidents}"
+                    data-row
+                    th:attr="data-categorie=${i.categorie()},data-statut=${i.statut()},data-search=${'#INC-' + i.id() + ' ' + i.bienReference() + ' ' + i.locataireEmail() + ' ' + i.categorie() + ' ' + i.description()}">
+                    <td><span class="ref-code" th:text="'#INC-' + ${i.id()}"></span></td>
+                    <td th:text="${#temporals.format(i.dateSignalement(), 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><span class="ref-code" th:text="${i.bienReference()}"></span></td>
+                    <td th:if="${gestionnaire}" th:text="${i.locataireEmail()}"></td>
+                    <td th:text="#{${'categorie.' + i.categorie()}}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="'priorite-' + ${#strings.toLowerCase(i.priorite())}"
+                              th:text="#{${'priorite.' + i.priorite()}}"></span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="'statut-' + ${#strings.toLowerCase(i.statut())}"
+                              th:text="#{${'statut.' + i.statut()}}"></span>
+                    </td>
+                    <td class="col-action">
+                        <a class="button subtle btn-compact" th:href="@{/incidents/{id}(id=${i.id()})}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            Consulter
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty-state" data-filter-empty hidden>Aucun incident ne correspond aux filtres sélectionnés.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

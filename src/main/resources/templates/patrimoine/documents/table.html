@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<div th:fragment="table(page,bien,gestionnaire)" class="table-scroll" tabindex="0" role="region" aria-label="Documents du bien">
+		<table>
+			<caption class="sr-only">Documents privés du bien</caption>
+			<thead>
+				<tr>
+					<th scope="col">Document</th>
+					<th scope="col">Taille</th>
+					<th scope="col">Création (UTC)</th>
+					<th scope="col" th:if="${gestionnaire}">Auteur</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="d : ${page}">
+					<td>
+						<strong th:text="${d.nomOriginal}"></strong>
+						<small th:text="${d.typeContenu}"></small>
+					</td>
+					<td th:text="${d.tailleOctets < 1024 ? d.tailleOctets + ' o' : (d.tailleOctets < 1048576 ? #numbers.formatDecimal(d.tailleOctets / 1024.0,1,1) + ' Ko' : #numbers.formatDecimal(d.tailleOctets / 1048576.0,1,1) + ' Mo')}"></td>
+					<td th:text="${#temporals.format(d.creeLe,'dd/MM/yyyy HH:mm')}"></td>
+					<td th:if="${gestionnaire}" th:text="${d.auteurEmail}"></td>
+					<td>
+						<div class="actions">
+							<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/documents/{did}/telecharger(id=${bien.id},did=${d.id})}">Télécharger</a>
+							<details th:if="${gestionnaire and bien.actif}">
+								<summary class="text-danger">Supprimer</summary>
+								<form th:action="@{/patrimoine/biens/{id}/documents/{did}/supprimer(id=${bien.id},did=${d.id})}" method="post">
+									<p>Supprimer définitivement ce document ?</p>
+									<button class="button danger" type="submit">Confirmer la suppression</button>
+								</form>
+							</details>
+						</div>
+					</td>
+				</tr>
+				<tr th:if="${page.empty}">
+					<td colspan="5" class="empty">Aucun document associé à ce bien.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</html>

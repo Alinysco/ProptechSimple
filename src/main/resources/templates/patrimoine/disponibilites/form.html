@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Période d’indisponibilité', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}/disponibilites(id=${bien.id})}">Retour aux périodes</a>
+		<div class="page-title">
+			<div>
+				<h1>Période d'indisponibilité</h1>
+				<p class="muted" th:text="${bien.reference}"></p>
+			</div>
+		</div>
+		<form class="panel form-panel" th:action="@{${action}}" th:object="${form}" method="post">
+			<p class="alert danger" role="alert" th:if="${#fields.hasErrors('*')}">
+				Vérifiez les dates et les champs indiqués.
+			</p>
+			<div class="form-grid">
+				<div class="field">
+					<label for="debut">Début inclus</label>
+					<input id="debut" type="date" th:field="*{debut}" required aria-describedby="debut-error">
+					<span id="debut-error" class="field-error" th:errors="*{debut}"></span>
+				</div>
+				<div class="field">
+					<label for="fin">Fin incluse (facultative)</label>
+					<input id="fin" type="date" th:field="*{fin}" aria-describedby="fin-error">
+					<span id="fin-error" class="field-error" th:errors="*{fin}"></span>
+				</div>
+				<div class="field wide">
+					<label for="motif">Motif</label>
+					<textarea id="motif" th:field="*{motif}" maxlength="500" rows="3" required aria-describedby="motif-error"></textarea>
+					<span id="motif-error" class="field-error" th:errors="*{motif}"></span>
+				</div>
+				<div class="field wide">
+					<label for="bloquante">Caractère bloquant</label>
+					<select id="bloquante" th:field="*{bloquante}">
+						<option value="true">Bloquante : le bien est indisponible</option>
+						<option value="false">Non bloquante : information historique</option>
+					</select>
+					<span class="field-error" th:errors="*{bloquante}"></span>
+					<span class="field-error" th:errors="*{periodeValide}"></span>
+				</div>
+			</div>
+			<div class="form-actions">
+				<button class="button primary" type="submit">Enregistrer</button>
+				<a class="button subtle" th:href="@{/patrimoine/biens/{id}/disponibilites(id=${bien.id})}">Annuler</a>
+			</div>
+		</form>
+	</section>
+</html>

@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<div th:fragment="alerts" aria-live="polite">
+		<p class="alert success" role="status" th:if="${succes != null}" th:text="${succes}"></p>
+		<p class="alert danger" role="alert" th:if="${erreur != null}" th:text="${erreur}"></p>
+	</div>
+</html>

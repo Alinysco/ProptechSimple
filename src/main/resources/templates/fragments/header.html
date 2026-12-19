@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<header th:fragment="header" class="app-header">
+		<span class="muted">Espace de gestion immobilière</span>
+		<div class="identity" th:if="${utilisateur != null}">
+			<div>
+				<strong th:text="${utilisateur.email}"></strong>
+				<small th:text="${utilisateur.role}"></small>
+			</div>
+			<form th:action="@{/logout}" method="post">
+				<button class="button subtle" type="submit">Déconnexion</button>
+			</form>
+		</div>
+	</header>
+</html>

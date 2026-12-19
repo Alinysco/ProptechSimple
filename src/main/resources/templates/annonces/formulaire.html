@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${annonceId == null ? 'Nouvelle annonce · PropTech' : 'Modifier le brouillon · PropTech'}"></title>
+  <link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+  <script defer th:src="@{/js/annonces-formulaire.js}"></script>
+  <script defer th:src="@{/js/photos-annonce.js}"></script>
+
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head>
+<body><nav th:replace="~{espace/navigation :: menu}"></nav>
+
+  <main class="container">
+    <p class="trail">Commercialisation <span aria-hidden="true">/</span> <a th:href="@{/annonces/mes-annonces}">Mes annonces</a></p>
+    <h1 th:text="${annonceId == null ? 'Nouvelle annonce' : 'Modifier le brouillon'}"></h1>
+    <p class="demo-note">Le bien et le titre suffisent pour enregistrer un brouillon.</p>
+    <div class="layout">
+      <form enctype="multipart/form-data" id="draft" class="card" method="post" th:object="${formulaire}"
+            th:action="${annonceId == null} ? @{/annonces} : @{/annonces/{id}/modifier(id=${annonceId})}">
+        <!-- Spring Security RequestDataValueProcessor adds the CSRF field. -->
+        <input type="hidden" name="biensPage" th:value="${biensPage}">
+        <p class="avis refus" role="alert" th:each="erreur : ${#fields.globalErrors()}" th:text="${erreur}"></p>
+        <fieldset>
+          <legend>Bien immobilier</legend>
+          <label for="bienId">Bien à commercialiser <small>(obligatoire)</small></label>
+          <select th:field="*{bienId}" aria-describedby="erreur-bienId" required>
+            <option value="">Sélectionnez un bien</option>
+            <option th:if="${bienSelectionne != null and !biens.![id].contains(bienSelectionne.id)}"
+                    th:value="${bienSelectionne.id}" th:text="|${bienSelectionne.reference} · ${bienSelectionne.adresse} · ${bienSelectionne.ville}|"></option>
+            <option th:each="bien : ${biens}" th:value="${bien.id}"
+                    th:text="|${bien.reference} · ${bien.adresse} · ${bien.ville}|"></option>
+          </select>
+          <p class="avis refus" id="erreur-bienId" th:errors="*{bienId}"></p>
+          <p class="hint" th:if="${#lists.isEmpty(biens) and bienSelectionne == null}">Aucun bien autorisé disponible pour créer une annonce.</p>
+          <p class="hint" th:if="${biensPagination.hasPrevious()}"><a
+              th:href="${annonceId == null} ? @{/annonces/nouveau(biensPage=${biensPage - 1})} : @{/annonces/{id}/modifier(id=${annonceId},biensPage=${biensPage - 1})}">Biens précédents (recharge le formulaire)</a></p>
+          <p class="hint" th:if="${biensPagination.hasNext()}"><a
+              th:href="${annonceId == null} ? @{/annonces/nouveau(biensPage=${biensPage + 1})} : @{/annonces/{id}/modifier(id=${annonceId},biensPage=${biensPage + 1})}">Biens suivants (recharge le formulaire)</a></p>
+        </fieldset>
+        <fieldset>
+          <legend>Présentation de l’annonce</legend>
+          <label for="titre">Titre <small>(obligatoire)</small></label>
+          <input th:field="*{titre}" aria-describedby="erreur-titre" maxlength="255" required>
+          <p class="avis refus" id="erreur-titre" th:errors="*{titre}"></p>
+          <label for="conditions">Conditions de location</label>
+          <textarea th:field="*{conditions}" aria-describedby="erreur-conditions" rows="3" maxlength="10000"></textarea>
+          <p class="avis refus" id="erreur-conditions" th:errors="*{conditions}"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Loyer et disponibilité</legend>
+          <div class="amounts">
+            <div><label for="loyer">Loyer mensuel</label><div class="money">
+              <input th:field="*{loyer}" aria-describedby="erreur-loyer" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?"><span>DH</span>
+            </div><p class="avis refus" id="erreur-loyer" th:errors="*{loyer}"></p></div>
+            <div><label for="charges">Charges mensuelles</label><div class="money">
+              <input th:field="*{charges}" aria-describedby="erreur-charges" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?"><span>DH</span>
+            </div><p class="avis refus" id="erreur-charges" th:errors="*{charges}"></p></div>
+          </div>
+          <p class="hint">Si le bien est sans charges, indiquez 0 DH.</p>
+          <label for="dateDisponibilite">Disponible à partir du</label>
+          <input th:field="*{dateDisponibilite}" aria-describedby="erreur-dateDisponibilite"
+                 th:type="${#fields.hasErrors('dateDisponibilite') ? 'text' : 'date'}" placeholder="AAAA-MM-JJ">
+          <p class="avis refus" id="erreur-dateDisponibilite" th:errors="*{dateDisponibilite}"></p>
+        </fieldset>
+        <fieldset id="selection-photos" hidden>
+          <legend>Photographies du bien</legend>
+          <p class="hint" id="info-photos">Choisissez la couverture. Pour remplacer une photo, retirez-la puis ajoutez la nouvelle. Les changements seront appliqués à l’enregistrement.</p>
+          <input type="hidden" name="versionPhotos" th:value="${#strings.listJoin(galerie, ',')}">
+          <span hidden th:each="id : ${galerie}" th:attr="data-photo-id=${id},data-url=@{/annonces/{a}/photos/{p}(a=${annonceId},p=${id})}"></span>
+          <label class="depot-photo">
+            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="6" width="34" height="28" rx="5"/><circle cx="13" cy="15" r="3"/>
+              <path d="m4 29 10-8 7 5 6-10 10 12"/>
+            </svg>
+            <span>Glissez vos photos ici ou <u>parcourez vos fichiers</u></span>
+            <small>JPG, PNG ou WebP · 5 Mo par image · 10 photos maximum</small>
+            <input id="fichiers-photos" type="file" multiple accept=".jpeg,.jpg,.png,.webp" aria-describedby="info-photos">
+          </label>
+          <p class="avis refus" id="erreur-photos" role="alert" hidden></p>
+          <p id="etat-photos" role="status"></p>
+          <div class="planche-photos"></div>
+          <template id="modele-photo">
+            <article>
+              <img alt="">
+              <span></span>
+              <button type="button" class="choix-photo">Choisir comme principale</button>
+              <button type="button" class="secondary retirer-photo">Retirer</button>
+            </article>
+          </template>
+        </fieldset>
+        <footer>
+          <button type="submit" th:disabled="${#lists.isEmpty(biens) and bienSelectionne == null}"
+                  th:text="${annonceId == null ? 'Enregistrer le brouillon' : 'Enregistrer les modifications'}"></button>
+          <a th:if="${annonceId != null}" th:href="@{/annonces/{id}(id=${annonceId})}">Annuler</a>
+        </footer>
+      </form>
+      <aside class="card progress-panel" id="completude" hidden aria-labelledby="progress-title">
+        <div class="progress-head"><h2 id="progress-title">Avant publication</h2>
+          <p id="summary" role="status"></p><progress id="progress" max="6" value="0" aria-labelledby="summary"></progress>
+        </div>
+        <ul id="checklist">
+          <li data-field="bienId">Bien immobilier</li><li data-field="titre">Titre de l’annonce</li>
+          <li data-field="conditions">Conditions de location</li><li data-field="loyer">Loyer mensuel</li>
+          <li data-field="charges">Charges mensuelles</li><li data-field="dateDisponibilite">Date de disponibilité</li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Modifier un bien', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}(id=${bien.id})}">Retour au bien</a>
+		<div class="page-title">
+			<div>
+				<h1>Modifier le bien</h1>
+				<p class="muted" th:text="${bien.reference}"></p>
+			</div>
+		</div>
+		<form
+			class="panel form-panel"
+			th:action="@{/patrimoine/biens/{id}/modifier(id=${bien.id})}"
+			th:object="${form}"
+			method="post"
+		>
+			<div class="alert danger" role="alert" th:if="${#fields.hasErrors('*')}">
+				Les modifications n'ont pas été enregistrées. Vérifiez les champs indiqués.
+			</div>
+			<p class="muted">La référence et le propriétaire ne sont pas modifiables.</p>
+			<div th:replace="~{patrimoine/biens/fields :: fields}"></div>
+			<div class="form-actions">
+				<button class="button primary" type="submit">Enregistrer</button>
+				<a class="button subtle" th:href="@{/patrimoine/biens/{id}(id=${bien.id})}">Annuler</a>
+			</div>
+		</form>
+	</section>
+</html>

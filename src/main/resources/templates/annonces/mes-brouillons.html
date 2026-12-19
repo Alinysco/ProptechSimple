@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes annonces · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+  <script defer th:src="@{/js/actions-annonce.js}"></script>
+</head>
+<body><nav th:replace="~{espace/navigation :: menu}"></nav>
+  <main class="container">
+    <header class="entete"><div><span class="rubrique">Commercialisation</span><h1>Mes annonces</h1></div>
+      <a class="action-signature" th:href="@{/annonces/nouveau}">＋ Créer une annonce</a>
+    </header>
+    <nav class="onglets" aria-label="Statut de l’annonce">
+      <a th:each="etat : ${etats}" th:href="@{/annonces/mes-annonces(statut=${etat})}"
+         th:attr="aria-current=${etat == statut ? 'page' : null}" th:text="${etat.name() == 'BROUILLON' ? 'Brouillons' : (etat.name() == 'PUBLIEE' ? 'Publiées' : 'Désactivées')}"></a>
+    </nav>
+    <section aria-label="Annonces de ce statut">
+      <div class="vide card" th:if="${pagination.empty}">
+        <svg th:replace="~{espace/illustrations :: maison}"></svg>
+        <p th:text="${statut.name() == 'BROUILLON' ? 'Vous n’avez aucun brouillon.' : 'Aucune annonce dans ce statut.'}"></p>
+        <a th:href="@{/annonces/nouveau}">Créer une annonce</a>
+      </div>
+      <div class="grille-biens">
+        <article class="card bien-carte" th:each="annonce : ${pagination.content}">
+          <div th:replace="~{annonces/photo :: couverture(${annonce.bien}, ${annonce.bien.type}, ${annonce.id}, ${couvertures.get(annonce.id)})}"></div>
+          <div class="corps-bien">
+            <small th:text="|${annonce.bien.ville} · ${annonce.bien.surface} m² · ${annonce.bien.reference}|"></small>
+            <h2><a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}"></a></h2>
+            <p th:text="${annonce.bien.adresse}"></p>
+            <b th:text="${annonce.loyer == null ? 'Loyer à renseigner' : #numbers.formatDecimal(annonce.loyer,1,'WHITESPACE',2,'COMMA') + ' DH / mois hors charges'}"></b>
+            <div th:replace="~{annonces/actions :: actions(${annonce}, true)}"></div>
+          </div>
+        </article>
+      </div>
+      <nav aria-label="Pagination">
+        <a th:if="${pagination.hasPrevious()}" th:href="@{/annonces/mes-annonces(statut=${statut},page=${pagination.number - 1},taille=${pagination.size})}">Précédent</a>
+        <a th:if="${pagination.hasNext()}" th:href="@{/annonces/mes-annonces(statut=${statut},page=${pagination.number + 1},taille=${pagination.size})}">Suivant</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

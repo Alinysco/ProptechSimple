@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de candidature · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head><body><nav th:replace="~{espace/navigation :: menu}"></nav><main class="container"><h1>Fiche de candidature</h1><p class="avis succes" role="status" th:if="${succes}" th:text="${succes}"></p><a th:href="@{/candidatures}">Retour aux dossiers</a><article class="card detail"><span class="badge" th:text="${dossier.statut}"></span>
+<h2 th:text="${dossier.titreAnnonce}"></h2><p th:text="|Dossier nº ${dossier.id} · dépôt le ${#temporals.format(dossier.dateDepot,'dd/MM/yyyy HH:mm')}|"></p>
+<p th:if="${roleEspace == 'AGENT'}" th:text="|Candidat nº ${dossier.candidatId}|"></p><h3>Suivi des décisions</h3><p class="historique" th:text="${dossier.suivi}"></p></article>
+<section class="card detail"><h2>Justificatifs privés</h2><p th:if="${pieces.empty}">Aucun justificatif déposé.</p>
+<ul><li th:each="piece:${pieces}"><a th:href="@{/candidatures/{id}/pieces/{p}(id=${dossier.id},p=${piece.id})}" th:text="${piece.nom}"></a></li></ul>
+<form method="post" enctype="multipart/form-data" th:if="${roleEspace == 'CANDIDAT' and (dossier.statut.name() == 'SOUMISE' or dossier.statut.name() == 'EN_ETUDE')}" th:action="@{/candidatures/{id}/pieces(id=${dossier.id})}">
+<label>Justificatif PDF (1 Mo maximum)<input name="fichier" type="file" accept="application/pdf" required></label><button>Ajouter le justificatif</button></form></section></main></body></html>

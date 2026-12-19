@@ -1,0 +1,41 @@
+/* Member 1 structural compatibility. Visual components live in maintenance-signature.css. */
+body.patrimoine-layout main#contenu.container {
+  width: min(94%, 1380px);
+  max-width: 1380px;
+  padding: clamp(1.25rem, 2.8vw, 2.25rem) 0 3.5rem;
+  font-size: 1.06rem;
+}
+
+body.patrimoine-layout .page-title { flex-wrap: wrap; }
+body.patrimoine-layout .page-title > div { min-width: 0; }
+body.patrimoine-layout .back-link { margin-bottom: .75rem; }
+body.patrimoine-layout .panel { min-width: 0; margin-bottom: 1.5rem; }
+body.patrimoine-layout .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+body.patrimoine-layout .dashboard-grid .panel { padding: clamp(1.15rem, 2.2vw, 1.55rem); }
+body.patrimoine-layout .form-panel { max-width: none; }
+body.patrimoine-layout .form-grid { gap: 1rem; margin: 1rem 0; }
+body.patrimoine-layout .form-grid .field { margin-bottom: 0; }
+body.patrimoine-layout .form-stack { max-width: none; }
+body.patrimoine-layout .form-stack .button { align-self: flex-start; }
+body.patrimoine-layout .toolbar { margin: 0; }
+body.patrimoine-layout .toolbar select { width: auto; }
+body.patrimoine-layout .table-scroll:focus-visible { outline-offset: -3px; }
+body.patrimoine-layout .section-nav { gap: .6rem; padding: 0 0 1.25rem; }
+body.patrimoine-layout .section-nav a { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); text-decoration: none; }
+body.patrimoine-layout .section-nav a:hover { background: var(--cream); }
+body.patrimoine-layout .pagination { flex-wrap: wrap; border-color: var(--line); }
+body.patrimoine-layout .button { white-space: normal; text-align: center; }
+body.patrimoine-layout .text-danger { min-height: 42px; }
+body.patrimoine-layout .danger-zone { border-color: var(--danger); }
+
+@media (max-width: 960px) {
+  body.patrimoine-layout .dashboard-grid,
+  body.patrimoine-layout .form-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  body.patrimoine-layout main#contenu.container { font-size: 1rem; }
+  body.patrimoine-layout .form-actions { flex-direction: column; }
+  body.patrimoine-layout .toolbar { align-items: stretch; }
+  body.patrimoine-layout .toolbar select { width: 100%; flex: auto; }
+}

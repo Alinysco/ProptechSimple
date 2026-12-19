@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Détail du contrat')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='contrats')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="detail-topbar">
+        <a th:href="@{/contrats}" class="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            Retour aux contrats
+        </a>
+    </div>
+
+    <header class="entete">
+        <div>
+            <h1>Contrat <span th:text="${contrat.reference()}"></span></h1>
+            <p class="entete-sous-titre"
+               th:text="${'Bien ' + contrat.bienReference() + ' · Locataire ' + contrat.locataireEmail()}"></p>
+        </div>
+        <span class="badge"
+              th:classappend="'statut-' + ${#strings.toLowerCase(contrat.statut().name())}"
+              th:text="${contrat.statut()}"></span>
+    </header>
+
+    <div class="layout-split">
+        <div class="stack">
+            <section class="card">
+                <h2>Conditions en vigueur</h2>
+                <dl class="detail-list" th:if="${contrat.versionCourante() != null}">
+                    <div>
+                        <dt>Version courante</dt>
+                        <dd th:text="'Version ' + ${contrat.versionCourante().numero()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Période</dt>
+                        <dd th:text="${#temporals.format(contrat.versionCourante().dateDebut(), 'dd/MM/yyyy') + ' → ' + #temporals.format(contrat.versionCourante().dateFin(), 'dd/MM/yyyy')}"></dd>
+                    </div>
+                    <div>
+                        <dt>Loyer mensuel</dt>
+                        <dd th:text="${contrat.versionCourante().loyer() + ' DH'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Charges mensuelles</dt>
+                        <dd th:text="${contrat.versionCourante().charges() + ' DH'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Total mensuel</dt>
+                        <dd th:text="${contrat.versionCourante().loyer().add(contrat.versionCourante().charges()) + ' DH'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Jour d'échéance</dt>
+                        <dd th:text="'Le ' + ${contrat.versionCourante().jourEcheance()} + ' du mois'"></dd>
+                    </div>
+                    <div>
+                        <dt>Gestionnaire</dt>
+                        <dd th:text="${contrat.gestionnaireEmail()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Date d'effet</dt>
+                        <dd th:text="${#temporals.format(contrat.versionCourante().dateEffet(), 'dd/MM/yyyy')}"></dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="card table-panel">
+                <div class="table-panel-header">
+                    <h2>Échéances mensuelles</h2>
+                    <a class="button subtle btn-compact" th:href="@{/echeances(contratId=${contrat.id()})}">Voir tout</a>
+                </div>
+                <p class="empty-state" th:if="${#lists.isEmpty(echeances)}">
+                    Aucune échéance générée (elles sont générées automatiquement à l'activation du contrat).
+                </p>
+                <div class="table-wrapper" th:unless="${#lists.isEmpty(echeances)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">Période</th>
+                            <th scope="col">Date limite</th>
+                            <th scope="col">Montant</th>
+                            <th scope="col">Confirmé</th>
+                            <th scope="col">Solde</th>
+                            <th scope="col">État</th>
+                            <th scope="col" class="col-action">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="e : ${echeances}">
+                            <td><span class="ref-code" th:text="${e.periode()}"></span></td>
+                            <td th:text="${#temporals.format(e.dateLimite(), 'dd/MM/yyyy')}"></td>
+                            <td th:text="${e.montant() + ' DH'}"></td>
+                            <td th:text="${e.totalConfirme() + ' DH'}"></td>
+                            <td th:text="${e.soldeRestant() + ' DH'}"></td>
+                            <td>
+                                <span class="badge" th:if="${e.soldee()}">Soldée</span>
+                                <span class="badge priorite-urgente" th:if="${!e.soldee() and e.enRetard()}">En retard</span>
+                                <span class="badge" th:if="${!e.soldee() and !e.enRetard()}">En attente</span>
+                            </td>
+                            <td class="col-action">
+                                <a class="button subtle btn-compact" th:href="@{/echeances/{id}(id=${e.id()})}">Ouvrir</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card table-panel">
+                <div class="table-panel-header">
+                    <h2>Historique des versions</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">N°</th>
+                            <th scope="col">Période</th>
+                            <th scope="col">Loyer / Charges</th>
+                            <th scope="col">Effet</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Motif</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${versions}">
+                            <td><span class="ref-code" th:text="'v' + ${v.numero()}"></span></td>
+                            <td th:text="${#temporals.format(v.dateDebut(), 'dd/MM/yyyy') + ' → ' + #temporals.format(v.dateFin(), 'dd/MM/yyyy')}"></td>
+                            <td th:text="${v.loyer() + ' + ' + v.charges() + ' DH'}"></td>
+                            <td th:text="${#temporals.format(v.dateEffet(), 'dd/MM/yyyy')}"></td>
+                            <td><span class="badge" th:text="${v.statut()}"></span></td>
+                            <td th:text="${v.motif()}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card table-panel">
+                <div class="table-panel-header">
+                    <h2>Journal d'audit</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Auteur</th>
+                            <th scope="col">Détails</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${audits}">
+                            <td th:text="${#temporals.format(a.dateAction(), 'dd/MM/yyyy HH:mm')}"></td>
+                            <td><span class="ref-code" th:text="${a.action()}"></span></td>
+                            <td th:text="${a.auteurEmail()}"></td>
+                            <td th:text="${a.details()}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="stack" sec:authorize="hasRole('GESTIONNAIRE')">
+            <section class="card recap-card">
+                <span class="rubrique">Actions gestionnaire</span>
+                <h2>Cycle de vie</h2>
+
+                <div class="stack">
+                    <form th:if="${contrat.statut().name() == 'BROUILLON'}"
+                          th:action="@{/contrats/{id}/valider(id=${contrat.id()})}" method="post">
+                        <button type="submit" class="button primary">Valider le contrat</button>
+                    </form>
+
+                    <form th:if="${contrat.statut().name() == 'VALIDE'}"
+                          th:action="@{/contrats/{id}/signer(id=${contrat.id()})}" method="post">
+                        <button type="submit" class="button primary">Enregistrer la signature</button>
+                    </form>
+
+                    <div th:if="${contrat.statut().name() == 'SIGNE'}" class="stack">
+                        <form th:action="@{/contrats/{id}/otp(id=${contrat.id()})}" method="post">
+                            <button type="submit" class="button subtle">1. Envoyer un code OTP</button>
+                        </form>
+
+                        <form th:action="@{/contrats/{id}/activer(id=${contrat.id()})}" method="post">
+                            <div class="field">
+                                <label for="challengeId">ID du challenge OTP *</label>
+                                <input id="challengeId" name="challengeId" type="number" min="1"
+                                       th:value="${otpChallengeId}" required>
+                            </div>
+                            <div class="field">
+                                <label for="code">Code OTP (6 chiffres) *</label>
+                                <input id="code" name="code" type="text" pattern="[0-9]{6}" maxlength="6"
+                                       placeholder="000000" required>
+                            </div>
+                            <button type="submit" class="button primary">2. Activer le contrat avec OTP</button>
+                        </form>
+                    </div>
+
+                    <form th:if="${contrat.statut().name() == 'BROUILLON' or contrat.statut().name() == 'VALIDE' or contrat.statut().name() == 'SIGNE'}"
+                          th:action="@{/contrats/{id}/annuler(id=${contrat.id()})}" method="post">
+                        <div class="field">
+                            <label for="motifAnnulation">Motif d'annulation</label>
+                            <input id="motifAnnulation" name="motif" type="text" maxlength="255">
+                        </div>
+                        <button type="submit" class="button subtle">Annuler le contrat</button>
+                    </form>
+
+                    <form th:if="${contrat.statut().name() == 'ACTIF'}"
+                          th:action="@{/contrats/{id}/terminer(id=${contrat.id()})}" method="post">
+                        <div class="field">
+                            <label for="motifFin">Motif de fin de bail</label>
+                            <input id="motifFin" name="motif" type="text" maxlength="255">
+                        </div>
+                        <button type="submit" class="button subtle">Clôturer (Terminer)</button>
+                    </form>
+
+                    <form th:if="${contrat.statut().name() == 'ACTIF'}"
+                          th:action="@{/contrats/{id}/resilier(id=${contrat.id()})}" method="post">
+                        <div class="field">
+                            <label for="motifResiliation">Motif de résiliation</label>
+                            <input id="motifResiliation" name="motif" type="text" maxlength="255">
+                        </div>
+                        <button type="submit" class="button subtle">Résilier le contrat</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="card"
+                     th:if="${avenantForm != null and contrat.statut().name() != 'TERMINE' and contrat.statut().name() != 'RESILIE' and contrat.statut().name() != 'ANNULE'}">
+                <span class="rubrique">Versioning (RG05)</span>
+                <h2>Créer un avenant</h2>
+                <form th:action="@{/contrats/{id}/avenants(id=${contrat.id()})}" th:object="${avenantForm}" method="post">
+                    <div class="field">
+                        <label for="avDebut">Date de début *</label>
+                        <input id="avDebut" type="date" th:field="*{dateDebut}" required>
+                    </div>
+                    <div class="field">
+                        <label for="avFin">Date de fin *</label>
+                        <input id="avFin" type="date" th:field="*{dateFin}" required>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="avLoyer">Loyer (DH) *</label>
+                            <input id="avLoyer" type="number" step="0.01" min="0.01" th:field="*{loyer}" required>
+                        </div>
+                        <div class="field">
+                            <label for="avCharges">Charges (DH) *</label>
+                            <input id="avCharges" type="number" step="0.01" min="0" th:field="*{charges}" required>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="avJour">Jour (1-28) *</label>
+                            <input id="avJour" type="number" min="1" max="28" th:field="*{jourEcheance}" required>
+                        </div>
+                        <div class="field">
+                            <label for="avEffet">Date d'effet *</label>
+                            <input id="avEffet" type="date" th:field="*{dateEffet}" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="avMotif">Motif de l'avenant *</label>
+                        <input id="avMotif" type="text" th:field="*{motif}" maxlength="500"
+                               placeholder="ex. Révision annuelle" required>
+                    </div>
+                    <button type="submit" class="button primary">Enregistrer l'avenant</button>
+                </form>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

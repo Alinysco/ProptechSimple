@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Candidatures · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}"><script defer th:src="@{/js/candidatures.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head><body><nav th:replace="~{espace/navigation :: menu}"></nav><main class="container"><header class="entete"><div><span class="rubrique" th:text="${roleEspace == 'AGENT' ? 'Pipeline de sélection' : 'Suivi de mes dossiers'}"></span><h1>Candidatures</h1></div>
+<a class="action-signature" th:href="@{/annonces/catalogue}">Consulter le catalogue ↗</a></header>
+<p th:if="${roleEspace == 'AGENT' and !pagination.empty}">Glissez une carte vers une étape autorisée ou choisissez la décision sur la carte.</p>
+<p th:text="|${pagination.totalElements} dossier(s) au total · Répartition de cette page|"></p><p class="avis succes" role="status" th:if="${succes}" th:text="${succes}"></p><div class="kanban" th:attr="data-agent=${roleEspace == 'AGENT'}">
+<section th:each="etat:${etats}" th:attr="data-colonne=${etat}"><div class="col-titre"><h2 th:text="${etat.name() == 'SOUMISE' ? 'Soumises' : (etat.name() == 'EN_ETUDE' ? 'En étude' : (etat.name() == 'ACCEPTEE' ? 'Acceptées' : 'Refusées'))}"></h2><b th:text="${colonnes.containsKey(etat) ? colonnes.get(etat).size() : 0}"></b></div>
+<div class="vide" th:unless="${colonnes.containsKey(etat)}"><svg th:replace="~{espace/illustrations :: maison}"></svg>Aucun dossier à cette étape</div>
+<article th:each="c : ${colonnes.get(etat)}" class="card detail" th:attr="draggable=${roleEspace == 'AGENT' and (etat.name() == 'SOUMISE' or etat.name() == 'EN_ETUDE')}">
+<span class="badge" th:if="${roleEspace == 'AGENT'}" th:text="|Candidat nº ${c.candidatId}|"></span>
+<a class="titre-dossier" th:href="@{/candidatures/{id}(id=${c.id})}" th:text="${c.titreAnnonce}"></a><p th:text="|Dossier nº ${c.id} · ${#temporals.format(c.dateDepot,'dd/MM/yyyy')}|"></p>
+<form th:if="${roleEspace == 'AGENT' and (etat.name() == 'SOUMISE' or etat.name() == 'EN_ETUDE')}" method="post" th:action="@{/candidatures/{id}/decision(id=${c.id})}">
+<label>Prochaine étape<select name="statut"><option th:if="${etat.name() == 'SOUMISE'}" value="EN_ETUDE">Mettre en étude</option><option th:if="${etat.name() == 'EN_ETUDE'}" value="ACCEPTEE">Accepter</option><option th:if="${etat.name() == 'EN_ETUDE'}" value="REFUSEE">Refuser</option></select></label>
+<label>Commentaire partagé<textarea name="commentaire" maxlength="2000"></textarea></label><button>Valider la décision</button></form>
+</article></section></div><nav class="onglets"><a th:if="${pagination.hasPrevious()}" th:href="@{/candidatures(page=${pagination.number-1},taille=${pagination.size})}">Précédent</a><a th:if="${pagination.hasNext()}" th:href="@{/candidatures(page=${pagination.number+1},taille=${pagination.size})}">Suivant</a></nav></main></body></html>

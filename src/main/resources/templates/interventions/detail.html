@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Détail d\'une intervention')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='interventions')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="detail-topbar">
+        <a th:href="@{/interventions}" class="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            Retour aux interventions
+        </a>
+    </div>
+
+    <header class="entete">
+        <div>
+            <h1>Intervention <span class="ref-code" th:text="'#INT-' + ${intervention.id()}"></span></h1>
+            <p class="entete-sous-titre">Incident <span class="ref-code" th:text="'#INC-' + ${intervention.incidentId()}"></span> · <span class="email-cell" th:text="${intervention.prestataireEmail()}" th:title="${intervention.prestataireEmail()}"></span></p>
+        </div>
+        <span class="badge"
+              th:classappend="'statut-' + ${#strings.toLowerCase(intervention.statut())}"
+              th:text="#{${'statut.' + intervention.statut()}}"></span>
+    </header>
+
+    <div class="layout-split">
+        <div class="stack">
+            <section class="card">
+                <div class="dossier-head">
+                    <span class="dossier-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                    </span>
+                    <div>
+                        <div class="dossier-title-row">
+                            <h2>Détails de l'intervention</h2>
+                        </div>
+                        <span class="muted" th:text="'Incident #INC-' + ${intervention.incidentId()} + ' · ' + ${intervention.prestataireEmail()}"></span>
+                    </div>
+                </div>
+
+                <dl class="detail-list">
+                    <div>
+                        <dt>Incident lié</dt>
+                        <dd>
+                            <a class="ref-code" th:href="@{/incidents/{id}(id=${intervention.incidentId()})}"
+                               th:text="'#INC-' + ${intervention.incidentId()}"></a>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Prestataire</dt>
+                        <dd th:text="${intervention.prestataireEmail()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Date de début</dt>
+                        <dd th:text="${intervention.dateDebut() != null ? #temporals.format(intervention.dateDebut(), 'dd/MM/yyyy') : '-'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Date de fin</dt>
+                        <dd th:text="${intervention.dateFin() != null ? #temporals.format(intervention.dateFin(), 'dd/MM/yyyy') : '-'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Coût</dt>
+                        <dd th:text="${intervention.cout() != null ? #numbers.formatDecimal(intervention.cout(), 1, 'WHITESPACE', 2, 'POINT') + ' MAD' : '-'}"></dd>
+                    </div>
+                </dl>
+                <div class="description-bloc" th:if="${intervention.description() != null}"
+                     th:text="${intervention.description()}"></div>
+            </section>
+
+            <section class="card">
+                <div class="entete" style="margin-bottom:1rem">
+                    <div>
+                        <h2>Rapport technique</h2>
+                    </div>
+                    <span class="badge"
+                          th:classappend="'statut-' + ${#strings.toLowerCase(intervention.syncStatut())}"
+                          th:text="#{${'sync.' + intervention.syncStatut()}}"></span>
+                </div>
+
+                <p class="muted" th:if="${intervention.syncTentatives() > 0}"
+                   th:text="${intervention.syncTentatives()} + ' tentative(s) enregistrée(s).'"></p>
+                <p th:if="${intervention.syncErreur() != null}"
+                   th:text="'Dernière erreur : ' + ${intervention.syncErreur()}" class="avis refus" role="alert"></p>
+
+                <form th:if="${gestionnaire and intervention.syncStatut() == 'FAILED'}"
+                      th:action="@{/interventions/{id}/relancer-rapport(id=${intervention.id()})}"
+                      method="post" class="form-actions">
+                    <button type="submit" class="button primary">Relancer l'enregistrement</button>
+                </form>
+
+                <p class="muted" th:if="${intervention.rapportTechnique() == null and intervention.syncStatut() == 'AUCUN'}">
+                    Aucun rapport technique soumis pour le moment.
+                </p>
+                <p class="muted" th:if="${intervention.rapportTechnique() == null and intervention.syncStatut() != 'AUCUN'}">
+                    Rapport en cours de traitement ou temporairement indisponible.
+                </p>
+
+                <div th:if="${intervention.rapportTechnique() != null}">
+                    <p class="muted">
+                        Version <strong th:text="${intervention.rapportTechnique().version()}"></strong>
+                        · Catégorie <strong th:text="${intervention.rapportTechnique().categorie()}"></strong>
+                        · Mis à jour le <span th:text="${#temporals.format(intervention.rapportTechnique().updatedAt(), 'dd/MM/yyyy HH:mm')}"></span>
+                    </p>
+                    <div class="description-bloc" th:text="${intervention.rapportTechnique().observations()}"></div>
+
+                    <div th:if="${!#lists.isEmpty(intervention.rapportTechnique().checklist())}" style="margin-top:1rem">
+                        <strong>Points de contrôle</strong>
+                        <ul class="checklist-list">
+                            <li th:each="item : ${intervention.rapportTechnique().checklist()}" th:text="${item}"></li>
+                        </ul>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(intervention.rapportTechnique().referencesPieces())}" style="margin-top:1rem">
+                        <strong>Références de pièces</strong>
+                        <div class="chip-list">
+                            <span class="chip" th:each="piece : ${intervention.rapportTechnique().referencesPieces()}" th:text="${piece}"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card table-panel" th:if="${gestionnaire}">
+                <div class="table-panel-header">
+                    <h2 id="table-corrections-titre">Historique des corrections</h2>
+                </div>
+                <p class="empty-state" th:if="${#lists.isEmpty(corrections)}">Aucune correction enregistrée.</p>
+                <div class="table-wrapper corrections-table-wrapper" tabindex="0" role="region" aria-labelledby="table-corrections-titre"
+                     th:unless="${#lists.isEmpty(corrections)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Auteur</th>
+                            <th scope="col">Motif</th>
+                            <th scope="col">Avant</th>
+                            <th scope="col">Après</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${corrections}" data-correction-row>
+                            <td th:text="${#temporals.format(c.dateCorrection(), 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="email-cell" th:text="${c.auteurEmail()}" th:title="${c.auteurEmail()}"></td>
+                            <td th:text="${c.motif()}"></td>
+                            <td data-correction-values th:text="${c.anciennesValeurs()}"></td>
+                            <td data-correction-values th:text="${c.nouvellesValeurs()}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="stack">
+            <section class="card recap-card">
+                <span class="rubrique">Récapitulatif</span>
+                <h2 class="ref-code" th:text="'#INT-' + ${intervention.id()}"></h2>
+                <div class="recap-items">
+                    <div class="recap-item">
+                        <span>Incident</span>
+                        <strong class="ref-code" th:text="'#INC-' + ${intervention.incidentId()}"></strong>
+                    </div>
+                    <div class="recap-item">
+                        <span>Statut</span>
+                        <strong th:text="#{${'statut.' + intervention.statut()}}"></strong>
+                    </div>
+                    <div class="recap-item">
+                        <span>État du rapport</span>
+                        <strong th:text="#{${'sync.' + intervention.syncStatut()}}"></strong>
+                    </div>
+                </div>
+            </section>
+
+            <div th:unless="${gestionnaire}">
+                <section class="card" th:if="${intervention.statut() == 'AFFECTEE'}">
+                    <h2>Démarrer l'intervention</h2>
+                    <form th:action="@{/interventions/{id}/avancer(id=${intervention.id()})}" method="post">
+                        <div class="field">
+                            <label for="dateDebut">Date de début (aujourd'hui par défaut)</label>
+                            <input id="dateDebut" type="date" name="dateDebut">
+                        </div>
+                        <button type="submit" class="button primary">Démarrer l'intervention</button>
+                    </form>
+                </section>
+
+                <section class="card" th:if="${intervention.statut() == 'EN_COURS'}">
+                    <h2>Terminer l'intervention</h2>
+                    <form th:action="@{/interventions/{id}/avancer(id=${intervention.id()})}" method="post">
+                        <div class="field">
+                            <label for="dateFin">Date de fin *</label>
+                            <input id="dateFin" type="date" name="dateFin" required>
+                        </div>
+                        <div class="field">
+                            <label for="cout">Coût (MAD) *</label>
+                            <input id="cout" type="number" name="cout" step="0.01" min="0" required>
+                        </div>
+                        <div class="field">
+                            <label for="rapport">Observations du rapport *</label>
+                            <textarea id="rapport" name="rapport" rows="5" required></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="checklist">Points de contrôle (une ligne par élément)</label>
+                            <textarea id="checklist" name="checklist" rows="3"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="referencesPieces">Références de pièces (séparées par une virgule)</label>
+                            <input id="referencesPieces" type="text" name="referencesPieces">
+                        </div>
+                        <button type="submit" class="button primary">Marquer comme terminée</button>
+                    </form>
+                </section>
+            </div>
+
+            <div th:if="${gestionnaire}">
+                <section class="card quiet" th:if="${intervention.statut() == 'TERMINEE'}">
+                    <h2>Clôturer l'intervention</h2>
+                    <p class="muted">Vérifiez le coût et le rapport technique avant validation finale.</p>
+                    <form th:action="@{/interventions/{id}/cloturer(id=${intervention.id()})}" method="post">
+                        <button type="submit" class="button primary">Clôturer l'intervention</button>
+                    </form>
+                </section>
+
+                <section class="card" th:if="${intervention.statut() == 'CLOTUREE'}">
+                    <h2>Corriger l'intervention</h2>
+                    <p class="muted">Intervention clôturée : toute modification nécessite un motif et reste historisée.</p>
+                    <form th:action="@{/interventions/{id}/corriger(id=${intervention.id()})}" method="post">
+                        <div class="field">
+                            <label for="motif">Motif (obligatoire) *</label>
+                            <input id="motif" type="text" name="motif" maxlength="500" required>
+                        </div>
+                        <div class="field">
+                            <label for="corr-dateDebut">Date de début</label>
+                            <input id="corr-dateDebut" type="date" name="dateDebut">
+                        </div>
+                        <div class="field">
+                            <label for="corr-dateFin">Date de fin</label>
+                            <input id="corr-dateFin" type="date" name="dateFin">
+                        </div>
+                        <div class="field">
+                            <label for="corr-cout">Coût (MAD)</label>
+                            <input id="corr-cout" type="number" name="cout" step="0.01" min="0">
+                        </div>
+                        <div class="field">
+                            <label for="corr-rapport">Observations du rapport</label>
+                            <textarea id="corr-rapport" name="rapport" rows="4"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="corr-checklist">Points de contrôle (une ligne par élément)</label>
+                            <textarea id="corr-checklist" name="checklist" rows="3"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="corr-pieces">Références de pièces (séparées par une virgule)</label>
+                            <input id="corr-pieces" type="text" name="referencesPieces">
+                        </div>
+                        <small>Laissez vides les champs inchangés.</small>
+                        <div class="form-actions">
+                            <button type="submit" class="button primary">Enregistrer la correction</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

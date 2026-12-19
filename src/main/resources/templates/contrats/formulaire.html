@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nouveau contrat')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='contrats')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="detail-topbar">
+        <a th:href="@{/contrats}" class="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            Retour aux contrats
+        </a>
+    </div>
+
+    <header class="entete">
+        <div>
+            <h1>Préparer un contrat de location</h1>
+            <p class="entete-sous-titre">Créez un bail en brouillon (mois calendaires complets, échéance entre le 1er et le 28).</p>
+        </div>
+    </header>
+
+    <section class="card">
+        <form th:action="@{/contrats}" th:object="${form}" method="post">
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="reference">Référence unique *</label>
+                    <input id="reference" type="text" th:field="*{reference}" maxlength="80"
+                           placeholder="ex. CTR-2026-001" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('reference')}" th:errors="*{reference}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="jourEcheance">Jour d'échéance (1 à 28) *</label>
+                    <input id="jourEcheance" type="number" th:field="*{jourEcheance}" min="1" max="28" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('jourEcheance')}" th:errors="*{jourEcheance}"></span>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="bienId">Bien immobilier actif *</label>
+                    <select id="bienId" th:field="*{bienId}" required>
+                        <option value="">-- Sélectionner un bien --</option>
+                        <option th:each="b : ${biens}" th:value="${b.id()}"
+                                th:text="${b.reference() + ' · ' + b.ville() + ' (' + b.adresse() + ')'}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('bienId')}" th:errors="*{bienId}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="locataireId">Locataire actif *</label>
+                    <select id="locataireId" th:field="*{locataireId}" required>
+                        <option value="">-- Sélectionner un locataire --</option>
+                        <option th:each="l : ${locataires}" th:value="${l.id()}" th:text="${l.email()}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('locataireId')}" th:errors="*{locataireId}"></span>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="dateDebut">Date de début (1er du mois) *</label>
+                    <input id="dateDebut" type="date" th:field="*{dateDebut}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('dateDebut')}" th:errors="*{dateDebut}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="dateFin">Date de fin (dernier jour du mois) *</label>
+                    <input id="dateFin" type="date" th:field="*{dateFin}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('dateFin')}" th:errors="*{dateFin}"></span>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="loyer">Loyer mensuel (DH) *</label>
+                    <input id="loyer" type="number" step="0.01" min="0.01" th:field="*{loyer}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('loyer')}" th:errors="*{loyer}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="charges">Charges mensuelles (DH) *</label>
+                    <input id="charges" type="number" step="0.01" min="0" th:field="*{charges}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('charges')}" th:errors="*{charges}"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="motif">Motif / remarques initiales</label>
+                <input id="motif" type="text" th:field="*{motif}" maxlength="500"
+                       placeholder="Création initiale du contrat">
+                <span class="field-error" th:if="${#fields.hasErrors('motif')}" th:errors="*{motif}"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="button primary">Créer en brouillon</button>
+                <a th:href="@{/contrats}" class="button subtle">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

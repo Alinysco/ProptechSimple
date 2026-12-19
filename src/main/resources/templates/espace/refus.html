@@ -1,0 +1,4 @@
+<!doctype html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Opération interrompue · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head><body><nav th:replace="~{espace/navigation :: menu}"></nav><main class="container"><h1>Opération interrompue</h1><p class="avis succes" role="status" th:if="${succes}" th:text="${succes}"></p><p class="avis refus" role="alert" th:text="${message}"></p><a th:href="@{/annonces/catalogue}">Revenir au catalogue</a></main></body></html>

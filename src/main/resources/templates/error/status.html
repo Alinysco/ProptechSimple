@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(code,message)">
+	<head th:replace="~{fragments/head :: head('Une action est nécessaire')}"></head>
+	<body class="error-body">
+		<main class="error-panel">
+			<a th:replace="~{fragments/branding :: logo('accueil')}"></a>
+			<p class="error-code" th:text="${code}"></p>
+			<h1>L'opération n'a pas abouti</h1>
+			<p th:text="${message}"></p>
+			<ul class="reasons" th:if="${motifs != null}">
+				<li th:each="motif : ${motifs}">
+					<strong th:text="${motif.dependance}"></strong>
+					<span th:text="${motif.message}"></span>
+				</li>
+			</ul>
+			<div class="actions">
+				<a class="button primary" th:href="@{/dashboard}">Retour à l'accueil</a>
+				<a class="button subtle" th:href="@{/patrimoine/biens}">Consulter le patrimoine</a>
+			</div>
+			<p class="muted">Aucune donnée interne ni détail technique n'est affiché sur cette page.</p>
+		</main>
+	</body>
+</html>

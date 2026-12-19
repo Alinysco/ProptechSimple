@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Patrimoine immobilier', ~{::section})}"
+>
+	<section>
+		<div class="page-title">
+			<div>
+				<p class="eyebrow">Patrimoine</p>
+				<h1>Les biens immobiliers</h1>
+				<p class="muted">Une lecture claire des biens auxquels vous avez accès.</p>
+			</div>
+			<a th:if="${gestionnaire}" class="button primary" th:href="@{/patrimoine/biens/nouveau}">Ajouter un bien</a>
+		</div>
+		<div class="panel table-panel">
+			<form th:action="@{/patrimoine/biens}" method="get" class="toolbar">
+				<label for="statut">Afficher</label>
+				<select id="statut" name="statut">
+					<option value="ACTIFS" th:selected="${statut.name() == 'ACTIFS'}">Biens actifs</option>
+					<option value="ARCHIVES" th:selected="${statut.name() == 'ARCHIVES'}">Biens archivés</option>
+					<option value="TOUS" th:selected="${statut.name() == 'TOUS'}">Tous les biens autorisés</option>
+				</select>
+				<button class="button subtle">Filtrer</button>
+			</form>
+			<div class="table-scroll" tabindex="0" role="region" aria-label="Liste des biens immobiliers">
+				<table>
+					<caption class="sr-only">Biens immobiliers autorisés</caption>
+					<thead>
+						<tr>
+							<th scope="col">Référence</th>
+							<th scope="col">Localisation</th>
+							<th scope="col">Type / surface</th>
+							<th scope="col">Propriétaire</th>
+							<th scope="col">Statut</th>
+							<th scope="col">Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="ligne : ${biens}">
+							<td>
+								<a
+									class="reference"
+									th:href="@{/patrimoine/biens/{id}(id=${ligne.bien.id})}"
+									th:text="${ligne.bien.reference}"
+								></a>
+							</td>
+							<td>
+								<strong th:text="${ligne.bien.ville}"></strong>
+								<small th:text="${ligne.bien.adresse}"></small>
+							</td>
+							<td>
+								<span th:text="${ligne.bien.type}"></span>
+								<small th:text="|${ligne.bien.surface} m²|"></small>
+							</td>
+							<td th:text="${ligne.proprietaireEmail}"></td>
+							<td>
+								<span
+									class="badge"
+									th:classappend="${ligne.bien.actif ? 'active' : 'archived'}"
+									th:text="${ligne.bien.actif ? 'Actif' : 'Archivé'}"
+								></span>
+							</td>
+							<td>
+								<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}(id=${ligne.bien.id})}">Consulter</a>
+							</td>
+						</tr>
+						<tr th:if="${biens.empty}">
+							<td colspan="6" class="empty">
+								<strong>Aucun bien à afficher</strong>
+								<p>Choisissez un autre statut ou ajoutez un premier bien si vous êtes gestionnaire.</p>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<nav class="pagination" aria-label="Pagination des biens">
+				<span th:text="|${biens.totalElements} résultat(s) · Page ${biens.number + 1} sur ${T(java.lang.Math).max(1, biens.totalPages)}|"></span>
+				<div class="actions">
+					<a
+						class="button subtle"
+						th:if="${biens.hasPrevious()}"
+						th:href="@{/patrimoine/biens(page=${biens.number - 1},statut=${statut})}"
+					>Précédente</a>
+					<a
+						class="button subtle"
+						th:if="${biens.hasNext()}"
+						th:href="@{/patrimoine/biens(page=${biens.number + 1},statut=${statut})}"
+					>Suivante</a>
+				</div>
+			</nav>
+		</div>
+	</section>
+</html>

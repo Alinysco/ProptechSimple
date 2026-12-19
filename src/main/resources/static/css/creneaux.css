@@ -1,0 +1,11 @@
+.semaine {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: .5rem;
+    margin: 1rem 0 1.5rem;
+}
+.semaine article { padding: .75rem; background: white; border: 1px solid #cedde1; border-radius: .5rem; }
+.semaine h3 { margin: 0; font-size: 1rem; }
+.semaine ul { list-style: none; padding: 0; }
+.semaine li { background: #dcf4eb; border-left: 3px solid #168465; padding: .25rem; margin-bottom: .25rem; }
+.semaine a, nav[aria-label="Navigation hebdomadaire"] a { margin-right: .5rem; }

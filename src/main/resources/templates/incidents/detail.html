@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Détail d\'un incident')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='incidents')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="detail-topbar">
+        <a th:href="@{/incidents}" class="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            Retour aux incidents
+        </a>
+    </div>
+
+    <header class="entete">
+        <div>
+            <h1>Détail d'un incident <span class="ref-code" th:text="'#INC-' + ${incident.id()}"></span></h1>
+            <p class="entete-sous-titre"><span th:text="#{${'categorie.' + incident.categorie()}}"></span> · <span class="ref-code" th:text="${incident.bienReference()}"></span></p>
+        </div>
+        <span class="badge"
+              th:classappend="'statut-' + ${#strings.toLowerCase(incident.statut())}"
+              th:text="#{${'statut.' + incident.statut()}}"></span>
+    </header>
+
+    <div class="layout-split">
+        <div class="stack">
+            <section class="card">
+                <div class="dossier-head">
+                    <span class="dossier-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                    </span>
+                    <div>
+                        <div class="dossier-title-row">
+                            <h2 class="ref-code" th:text="'#INC-' + ${incident.id()}"></h2>
+                        </div>
+                        <span class="muted" th:text="'Signalé le ' + ${#temporals.format(incident.dateSignalement(), 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                </div>
+
+                <dl class="detail-list">
+                    <div>
+                        <dt>Bien</dt>
+                        <dd th:text="${incident.bienReference()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Locataire</dt>
+                        <dd th:text="${incident.locataireEmail()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Signalé le</dt>
+                        <dd th:text="${#temporals.format(incident.dateSignalement(), 'dd/MM/yyyy HH:mm')}"></dd>
+                    </div>
+                    <div>
+                        <dt>Catégorie</dt>
+                        <dd th:text="#{${'categorie.' + incident.categorie()}}"></dd>
+                    </div>
+                    <div>
+                        <dt>Priorité</dt>
+                        <dd>
+                            <span class="badge"
+                                  th:classappend="'priorite-' + ${#strings.toLowerCase(incident.priorite())}"
+                                  th:text="#{${'priorite.' + incident.priorite()}}"></span>
+                        </dd>
+                    </div>
+                </dl>
+                <div class="description-bloc" th:text="${incident.description()}"></div>
+            </section>
+
+            <section class="card table-panel" th:if="${gestionnaire}">
+                <div class="table-panel-header">
+                    <h2>Interventions associées</h2>
+                </div>
+                <p class="empty-state" th:if="${#lists.isEmpty(interventions)}">Aucune intervention affectée.</p>
+                <div class="table-wrapper" tabindex="0" role="region" aria-label="Interventions associées"
+                     th:unless="${#lists.isEmpty(interventions)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Prestataire</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col" class="col-action">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="it : ${interventions}">
+                            <td><span class="ref-code" th:text="'#INT-' + ${it.id()}"></span></td>
+                            <td th:text="${it.prestataireEmail()}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'statut-' + ${#strings.toLowerCase(it.statut())}"
+                                      th:text="#{${'statut.' + it.statut()}}"></span>
+                            </td>
+                            <td class="col-action">
+                                <a class="button subtle btn-compact" th:href="@{/interventions/{id}(id=${it.id()})}">Ouvrir</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="stack">
+            <section class="card recap-card">
+                <h2>Informations du bien</h2>
+                <div class="recap-items">
+                    <div class="recap-item">
+                        <span>Référence du bien</span>
+                        <strong class="ref-code" th:text="${incident.bienReference()}"></strong>
+                    </div>
+                    <div class="recap-item">
+                        <span>Catégorie du bien</span>
+                        <strong th:text="${incident.bienType()}"></strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card action-maintenance-card" th:if="${gestionnaire}">
+                <h2>Actions sur l'incident</h2>
+                <div class="actions-maintenance-grid">
+                <div>
+                <h2>Classer l'incident</h2>
+                <form th:action="@{/incidents/{id}/classer(id=${incident.id()})}" method="post">
+                    <div class="field">
+                        <label for="categorie-classer">Catégorie</label>
+                        <select id="categorie-classer" name="categorie">
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="#{${'categorie.' + c}}"
+                                    th:selected="${c == incident.categorie()}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="priorite-classer">Priorité</label>
+                        <select id="priorite-classer" name="priorite">
+                            <option th:each="p : ${priorites}" th:value="${p}" th:text="#{${'priorite.' + p}}"
+                                    th:selected="${p == incident.priorite()}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="button primary">Enregistrer le classement</button>
+                </form>
+                </div>
+                <div>
+                <h2>Affecter un prestataire</h2>
+                <form th:action="@{/incidents/{id}/affecter(id=${incident.id()})}" method="post">
+                    <div class="field">
+                        <label for="prestataireId">Prestataire *</label>
+                        <select id="prestataireId" name="prestataireId" required>
+                            <option th:each="p : ${prestataires}" th:value="${p.id()}" th:text="${p.email()}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="travail-description">Travail demandé</label>
+                        <textarea id="travail-description" name="description" rows="3" maxlength="2000"></textarea>
+                    </div>
+                    <button type="submit" class="button primary">Affecter</button>
+                </form>
+                </div>
+                </div>
+            </section>
+
+            <section class="card quiet" th:if="${gestionnaire and incident.statut() == 'RESOLU'}">
+                <h2>Clôturer l'incident</h2>
+                <p class="muted">Toutes les interventions sont clôturées. Vous pouvez clore définitivement cet incident.</p>
+                <form th:action="@{/incidents/{id}/cloturer(id=${incident.id()})}" method="post">
+                    <button type="submit" class="button primary">Clôturer l'incident</button>
+                </form>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

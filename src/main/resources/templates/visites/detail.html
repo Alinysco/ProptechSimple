@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de visite · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head>
+<body><nav th:replace="~{espace/navigation :: menu}"></nav><main class="container">
+<a th:href="@{/visites}">Retour aux visites</a><article class="card detail"><p th:text="|Visite nº ${visite.id}|"></p>
+<h1 th:text="${visite.titreAnnonce}"></h1><span class="badge" th:text="${visite.statut}"></span>
+<p th:text="|${#temporals.format(visite.debut,'dd/MM/yyyy HH:mm')} – ${#temporals.format(visite.fin,'dd/MM/yyyy HH:mm')}|"></p>
+<p th:if="${roleEspace == 'AGENT'}" th:text="|Candidat nº ${visite.candidatId}|"></p>
+<h2>Résultat</h2><p th:text="${visite.resultat ?: 'Aucun résultat enregistré.'}"></p></article></main></body></html>

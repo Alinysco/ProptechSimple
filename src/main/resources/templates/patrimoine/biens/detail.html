@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Détail du bien', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens}">Retour au patrimoine</a>
+		<div class="page-title">
+			<div>
+				<p class="eyebrow">Fiche du bien</p>
+				<h1 th:text="${bien.reference}"></h1>
+				<p class="muted" th:text="|${bien.adresse}, ${bien.ville}|"></p>
+			</div>
+			<div class="actions">
+				<span
+					class="badge"
+					th:classappend="${bien.actif ? 'active' : 'archived'}"
+					th:text="${bien.actif ? 'Actif' : 'Archivé'}"
+				></span>
+				<a
+					class="button primary"
+					th:if="${gestionnaire and bien.actif}"
+					th:href="@{/patrimoine/biens/{id}/modifier(id=${bien.id})}"
+				>Modifier</a>
+			</div>
+		</div>
+		<p class="alert" th:unless="${bien.actif}">
+			Ce bien est archivé. Son historique reste consultable ; les modifications sont interdites.
+		</p>
+		<article class="panel">
+			<h2>Informations générales</h2>
+			<dl class="facts">
+				<div>
+					<dt>Propriétaire</dt>
+					<dd th:text="${proprietaireEmail}"></dd>
+				</div>
+				<div>
+					<dt>Type</dt>
+					<dd th:text="${bien.type}"></dd>
+				</div>
+				<div>
+					<dt>Surface</dt>
+					<dd th:text="|${bien.surface} m²|"></dd>
+				</div>
+				<div>
+					<dt>Ville</dt>
+					<dd th:text="${bien.ville}"></dd>
+				</div>
+			</dl>
+		</article>
+		<nav class="section-nav" aria-label="Sections du bien">
+			<a href="#equipements">Équipements</a>
+			<a href="#disponibilites">Disponibilités</a>
+			<a href="#documents">Documents</a>
+			<a th:if="${gestionnaire}" href="#affectations">Agents</a>
+		</nav>
+		<article id="equipements" class="panel">
+			<div class="section-heading">
+				<h2>Équipements</h2>
+				<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/equipements(id=${bien.id})}">Tout consulter</a>
+			</div>
+			<div th:replace="~{patrimoine/equipements/table :: table(${equipements},${bien},${gestionnaire})}"></div>
+		</article>
+		<article id="disponibilites" class="panel">
+			<div class="section-heading">
+				<h2>Périodes et disponibilités</h2>
+				<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/disponibilites(id=${bien.id})}">Tout consulter</a>
+			</div>
+			<div th:replace="~{patrimoine/disponibilites/table :: table(${disponibilites},${bien},${gestionnaire})}"></div>
+		</article>
+		<article id="documents" class="panel">
+			<div class="section-heading">
+				<h2>Documents privés</h2>
+				<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/documents(id=${bien.id})}">Tout consulter</a>
+			</div>
+			<div th:replace="~{patrimoine/documents/table :: table(${documents},${bien},${gestionnaire})}"></div>
+		</article>
+		<article id="affectations" class="panel" th:if="${gestionnaire}">
+			<div class="section-heading">
+				<h2>Agents et historique</h2>
+				<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/affectations(id=${bien.id})}">Gérer les affectations</a>
+			</div>
+			<div th:replace="~{patrimoine/affectations/table :: table(${affectations},${bien})}"></div>
+		</article>
+		<article class="panel danger-zone" th:if="${gestionnaire and bien.actif}">
+			<h2>Archiver ce bien</h2>
+			<p>Le bien ne sera pas supprimé. L'archivage nécessite la validation de toutes les dépendances métier.</p>
+			<form
+				th:action="@{/patrimoine/biens/{id}/archiver(id=${bien.id})}"
+				method="post"
+				data-confirm="Archiver ce bien ? Ses données seront conservées et les modifications seront interdites."
+			>
+				<label class="check">
+					<input type="checkbox" name="confirmation" value="true" required> Je confirme vouloir archiver ce bien.
+				</label>
+				<button class="button danger" type="submit">Archiver le bien</button>
+			</form>
+		</article>
+	</section>
+</html>

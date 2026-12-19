@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Détail d\'une échéance')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='echeances')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="detail-topbar">
+        <a th:href="@{/echeances}" class="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            Retour aux échéances
+        </a>
+    </div>
+
+    <header class="entete">
+        <div>
+            <h1>Échéance <span th:text="${echeance.periode()}"></span></h1>
+            <p class="entete-sous-titre">
+                Contrat <a th:href="@{/contrats/{id}(id=${echeance.contratId()})}"
+                           th:text="${echeance.contratReference()}"></a>
+                · Date limite : <span th:text="${#temporals.format(echeance.dateLimite(), 'dd/MM/yyyy')}"></span>
+            </p>
+        </div>
+        <span class="badge" th:if="${echeance.soldee()}">Soldée</span>
+        <span class="badge priorite-urgente" th:if="${!echeance.soldee() and echeance.enRetard()}">En retard</span>
+        <span class="badge" th:if="${!echeance.soldee() and !echeance.enRetard()}">En attente</span>
+    </header>
+
+    <div class="layout-split">
+        <div class="stack">
+            <section class="card">
+                <h2>Situation financière (calculée)</h2>
+                <dl class="detail-list">
+                    <div>
+                        <dt>Montant attendu</dt>
+                        <dd th:text="${echeance.montant() + ' DH'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Total confirmé</dt>
+                        <dd th:text="${echeance.totalConfirme() + ' DH'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Solde restant</dt>
+                        <dd th:text="${echeance.soldeRestant() + ' DH'}"></dd>
+                    </div>
+                    <div>
+                        <dt>Retard</dt>
+                        <dd th:text="${echeance.enRetard() ? 'Oui' : 'Non'}"></dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="card table-panel">
+                <div class="table-panel-header">
+                    <h2>Paiements associés</h2>
+                </div>
+                <p class="empty-state" th:if="${#lists.isEmpty(echeance.paiements())}">
+                    Aucun paiement enregistré sur cette échéance.
+                </p>
+                <div class="table-wrapper" th:unless="${#lists.isEmpty(echeance.paiements())}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Montant</th>
+                            <th scope="col">Mode</th>
+                            <th scope="col">Référence</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col" sec:authorize="hasRole('GESTIONNAIRE')" class="col-action">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${echeance.paiements()}">
+                            <td th:text="${#temporals.format(p.dateVersement(), 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${p.montant() + ' DH'}"></td>
+                            <td th:text="${p.modePaiement() != null ? p.modePaiement() : '-'}"></td>
+                            <td><span class="ref-code" th:text="${p.referenceExterne() != null ? p.referenceExterne() : '-'}"></span></td>
+                            <td><span class="badge" th:text="${p.statut()}"></span></td>
+                            <td sec:authorize="hasRole('GESTIONNAIRE')" class="col-action">
+                                <div th:if="${p.statut().name() == 'DECLARE'}" class="form-actions">
+                                    <form th:action="@{/echeances/paiements/{pid}/confirmer(pid=${p.id()})}" method="post">
+                                        <input type="hidden" name="echeanceId" th:value="${echeance.id()}">
+                                        <button type="submit" class="button primary btn-compact">Confirmer</button>
+                                    </form>
+                                    <form th:action="@{/echeances/paiements/{pid}/refuser(pid=${p.id()})}" method="post">
+                                        <input type="hidden" name="echeanceId" th:value="${echeance.id()}">
+                                        <button type="submit" class="button subtle btn-compact">Refuser</button>
+                                    </form>
+                                </div>
+                                <span th:unless="${p.statut().name() == 'DECLARE'}" class="muted">-</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="stack" sec:authorize="hasRole('GESTIONNAIRE')">
+            <section class="card" th:unless="${echeance.soldee()}">
+                <span class="rubrique">Encaissement (RG02 / RG08)</span>
+                <h2>Déclarer un paiement</h2>
+                <p class="muted">Un paiement déclaré ne réduit le solde qu'après sa confirmation.</p>
+
+                <form th:action="@{/echeances/{id}/paiements(id=${echeance.id()})}" th:object="${paiementForm}" method="post">
+                    <div class="field">
+                        <label for="montant">Montant (DH) *</label>
+                        <input id="montant" type="number" step="0.01" min="0.01"
+                               th:attr="max=${echeance.soldeRestant()}"
+                               th:field="*{montant}" required>
+                    </div>
+                    <div class="field">
+                        <label for="modePaiement">Mode de paiement</label>
+                        <select id="modePaiement" th:field="*{modePaiement}">
+                            <option value="VIREMENT">Virement</option>
+                            <option value="CARTE">Carte</option>
+                            <option value="CHEQUE">Chèque</option>
+                            <option value="ESPECES">Espèces</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="referenceExterne">Référence externe (optionnelle)</label>
+                        <input id="referenceExterne" type="text" th:field="*{referenceExterne}" maxlength="100">
+                    </div>
+                    <div class="field">
+                        <label for="motif">Motif / note</label>
+                        <input id="motif" type="text" th:field="*{motif}" maxlength="255">
+                    </div>
+                    <button type="submit" class="button primary">Enregistrer comme déclaré</button>
+                </form>
+            </section>
+
+            <section class="card recap-card" th:if="${echeance.soldee()}">
+                <span class="rubrique">Échéance réglée</span>
+                <h2>Solde à 0.00 DH</h2>
+                <p class="muted">Cette échéance est intégralement soldée par des paiements confirmés.</p>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

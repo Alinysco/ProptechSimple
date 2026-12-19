@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Interventions')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='interventions')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <header class="entete">
+        <div>
+            <h1 th:text="${gestionnaire} ? 'Interventions' : 'Mes interventions'"></h1>
+            <p class="entete-sous-titre">Suivez l'avancement des travaux, les coûts et les comptes rendus d'intervention.</p>
+        </div>
+    </header>
+
+    <section class="card table-panel" id="interventions-table-root">
+        <div class="table-toolbar" th:unless="${#lists.isEmpty(interventions)}">
+            <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <label class="sr-only" for="filtre-intervention-recherche">Rechercher une intervention</label>
+                <input id="filtre-intervention-recherche" type="search" data-filter-search
+                       placeholder="Rechercher par numéro, incident ou prestataire...">
+            </div>
+            <select aria-label="Filtrer par statut" data-filter-select="statut">
+                <option value="">Tous statuts</option>
+                <option value="AFFECTEE">Affectée</option>
+                <option value="EN_COURS">En cours</option>
+                <option value="TERMINEE">Terminée</option>
+                <option value="CLOTUREE">Clôturée</option>
+            </select>
+            <span class="toolbar-count" data-filter-count data-noun="intervention(s)"
+                  th:text="${#lists.size(interventions)} + ' intervention(s)'"></span>
+        </div>
+
+        <p class="empty-state" th:if="${#lists.isEmpty(interventions)}">Aucune intervention enregistrée.</p>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Liste des interventions"
+             th:unless="${#lists.isEmpty(interventions)}">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Incident</th>
+                    <th scope="col" th:if="${gestionnaire}">Prestataire</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Début</th>
+                    <th scope="col">Fin</th>
+                    <th scope="col" class="num">Coût</th>
+                    <th scope="col" class="col-action">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="it : ${interventions}"
+                    data-row
+                    th:attr="data-statut=${it.statut()},data-search=${'#INT-' + it.id() + ' #INC-' + it.incidentId() + ' ' + it.prestataireEmail() + ' ' + it.statut()}">
+                    <td><span class="ref-code" th:text="'#INT-' + ${it.id()}"></span></td>
+                    <td>
+                        <a class="ref-code" th:href="@{/incidents/{id}(id=${it.incidentId()})}"
+                           th:text="'#INC-' + ${it.incidentId()}"></a>
+                    </td>
+                    <td class="email-cell" th:if="${gestionnaire}" th:text="${it.prestataireEmail()}" th:title="${it.prestataireEmail()}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="'statut-' + ${#strings.toLowerCase(it.statut())}"
+                              th:text="#{${'statut.' + it.statut()}}"></span>
+                    </td>
+                    <td th:text="${it.dateDebut() != null ? #temporals.format(it.dateDebut(), 'dd/MM/yyyy') : '-'}"></td>
+                    <td th:text="${it.dateFin() != null ? #temporals.format(it.dateFin(), 'dd/MM/yyyy') : '-'}"></td>
+                    <td class="num" th:text="${it.cout() != null ? #numbers.formatDecimal(it.cout(), 1, 'WHITESPACE', 2, 'POINT') + ' MAD' : '-'}"></td>
+                    <td class="col-action">
+                        <a class="button subtle btn-compact" th:href="@{/interventions/{id}(id=${it.id()})}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            Consulter
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty-state" data-filter-empty hidden>Aucune intervention ne correspond aux filtres sélectionnés.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

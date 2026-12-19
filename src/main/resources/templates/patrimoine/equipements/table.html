@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<div th:fragment="table(page,bien,gestionnaire)" class="table-scroll" tabindex="0" role="region" aria-label="Équipements du bien">
+		<table>
+			<caption class="sr-only">Équipements du bien</caption>
+			<thead>
+				<tr>
+					<th scope="col">Nom</th>
+					<th scope="col">État</th>
+					<th scope="col" th:if="${gestionnaire and bien.actif}">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="e : ${page}">
+					<td th:text="${e.nom}"></td>
+					<td th:text="${e.etat}"></td>
+					<td th:if="${gestionnaire and bien.actif}">
+						<div class="actions">
+							<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/equipements/{eid}/modifier(id=${bien.id},eid=${e.id})}">Modifier</a>
+							<details>
+								<summary class="text-danger">Supprimer</summary>
+								<form th:action="@{/patrimoine/biens/{id}/equipements/{eid}/supprimer(id=${bien.id},eid=${e.id})}" method="post">
+									<p>Supprimer cet équipement ?</p>
+									<button class="button danger" type="submit">Confirmer la suppression</button>
+								</form>
+							</details>
+						</div>
+					</td>
+				</tr>
+				<tr th:if="${page.empty}">
+					<td colspan="3" class="empty">Aucun équipement associé à ce bien.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</html>

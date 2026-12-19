@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Échéances et paiements')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='echeances')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <header class="entete">
+        <div>
+            <h1>Échéances et paiements</h1>
+            <p class="entete-sous-titre">Suivez les loyers attendus, les paiements confirmés, les soldes restants et les retards.</p>
+        </div>
+        <a th:if="${contratIdFiltre != null}" th:href="@{/echeances}" class="button subtle">Voir toutes les échéances</a>
+    </header>
+
+    <section class="card table-panel">
+        <p class="empty-state" th:if="${echeances.empty}">Aucune échéance à afficher.</p>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Liste des échéances"
+             th:unless="${echeances.empty}">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Contrat</th>
+                    <th scope="col">Période</th>
+                    <th scope="col">Date limite</th>
+                    <th scope="col">Attendu</th>
+                    <th scope="col">Encaissé (confirmé)</th>
+                    <th scope="col">Solde restant</th>
+                    <th scope="col">État</th>
+                    <th scope="col" class="col-action">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${echeances}">
+                    <td>
+                        <a class="ref-code" th:href="@{/contrats/{id}(id=${e.contratId()})}"
+                           th:text="${e.contratReference()}"></a>
+                    </td>
+                    <td><span class="ref-code" th:text="${e.periode()}"></span></td>
+                    <td th:text="${#temporals.format(e.dateLimite(), 'dd/MM/yyyy')}"></td>
+                    <td th:text="${e.montant() + ' DH'}"></td>
+                    <td th:text="${e.totalConfirme() + ' DH'}"></td>
+                    <td th:text="${e.soldeRestant() + ' DH'}"></td>
+                    <td>
+                        <span class="badge" th:if="${e.soldee()}">Soldée</span>
+                        <span class="badge priorite-urgente" th:if="${!e.soldee() and e.enRetard()}">En retard</span>
+                        <span class="badge" th:if="${!e.soldee() and !e.enRetard()}">En attente</span>
+                    </td>
+                    <td class="col-action">
+                        <a class="button subtle btn-compact" th:href="@{/echeances/{id}(id=${e.id()})}">Consulter</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pagination" aria-label="Pagination des échéances" th:unless="${echeances.empty}">
+            <span th:text="|${echeances.totalElements} résultat(s) · Page ${echeances.number + 1} sur ${T(java.lang.Math).max(1, echeances.totalPages)}|"></span>
+            <div class="actions">
+                <a class="button subtle"
+                   th:if="${echeances.hasPrevious()}"
+                   th:href="@{/echeances(page=${echeances.number - 1},contratId=${contratIdFiltre})}">Précédente</a>
+                <a class="button subtle"
+                   th:if="${echeances.hasNext()}"
+                   th:href="@{/echeances(page=${echeances.number + 1},contratId=${contratIdFiltre})}">Suivante</a>
+            </div>
+        </nav>
+    </section>
+</main>
+</body>
+</html>

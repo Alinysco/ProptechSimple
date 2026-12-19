@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<div th:fragment="table(page,bien)" class="table-scroll" tabindex="0" role="region" aria-label="Affectations des agents au bien">
+		<table>
+			<caption class="sr-only">Historique des affectations</caption>
+			<thead>
+				<tr>
+					<th scope="col">Agent</th>
+					<th scope="col">Affectation</th>
+					<th scope="col" th:if="${bien.actif}">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="a : ${page}">
+					<td th:text="${a.agentEmail}"></td>
+					<td>
+						<span
+							class="badge"
+							th:classappend="${a.actif ? 'active' : 'archived'}"
+							th:text="${a.actif ? 'Active' : 'Inactive'}"
+						></span>
+					</td>
+					<td th:if="${bien.actif}">
+						<form
+							th:if="${a.actif}"
+							th:action="@{/patrimoine/biens/{id}/affectations/{aid}/retirer(id=${bien.id},aid=${a.agentId})}"
+							method="post"
+							data-confirm="Désaffecter cet agent ? L'historique sera conservé."
+						>
+							<button class="text-danger" type="submit">Désaffecter</button>
+						</form>
+						<span th:unless="${a.actif}" class="muted">Réactivation via le formulaire d'affectation</span>
+					</td>
+				</tr>
+				<tr th:if="${page.empty}">
+					<td colspan="3" class="empty">Aucun historique d'affectation.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</html>

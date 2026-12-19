@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demander une visite · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head><body><nav th:replace="~{espace/navigation :: menu}"></nav><main class="container">
+<p class="trail"><a th:href="@{/annonces/catalogue}">Catalogue</a> / Visites</p><h1>Choisir une visite</h1>
+<form class="card detail" method="get" th:action="@{/visites/demander}"><input type="hidden" name="annonceId" th:value="${annonceId}"><label>Jour de visite<input type="date" name="jour" th:value="${jour}" required></label><button>Afficher les disponibilités</button></form>
+<p th:if="${plages.empty}">Aucun intervalle libre ce jour.</p>
+<article class="card detail" th:each="p:${plages}"><h2 th:text="|${#temporals.format(p.debut,'HH:mm')} – ${#temporals.format(p.fin,'dd/MM HH:mm')}|"></h2>
+<form method="post" th:action="@{/visites}"><input type="hidden" name="annonceId" th:value="${annonceId}"><label>Début<input name="debut" type="datetime-local" th:min="${p.debut}" th:max="${p.fin}" th:value="${p.debut}" required></label><label>Fin<input name="fin" type="datetime-local" th:min="${p.debut}" th:max="${p.fin}" th:value="${p.fin}" required></label><button>Demander cette visite</button></form></article>
+</main></body></html>

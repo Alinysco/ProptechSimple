@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<nav th:fragment="pagination(page, base)" class="pagination" aria-label="Pagination">
+		<span th:text="|${page.totalElements} résultat(s) · Page ${page.number + 1} sur ${T(java.lang.Math).max(1, page.totalPages)}|"></span>
+		<div class="actions">
+			<a
+				class="button subtle"
+				th:if="${page.hasPrevious()}"
+				th:href="@{${base}(page=${page.number - 1})}"
+			>Précédente</a>
+			<a
+				class="button subtle"
+				th:if="${page.hasNext()}"
+				th:href="@{${base}(page=${page.number + 1})}"
+			>Suivante</a>
+		</div>
+	</nav>
+</html>

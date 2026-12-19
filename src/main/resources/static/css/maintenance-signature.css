@@ -1,0 +1,1082 @@
+/* Espace Maintenance & Reporting — theme Signature aligne sur la maquette PropTech */
+
+body.espace-maintenance {
+  background: #F5EDE4;
+  color: #2D201B;
+}
+
+body.espace-maintenance *,
+body.espace-maintenance *::before,
+body.espace-maintenance *::after {
+  box-sizing: border-box;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Navigation laterale */
+body.espace-maintenance .navigation-espace {
+  background: linear-gradient(180deg, #561820 0%, #3E0F16 100%);
+  color: #FFF8EE;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  border-inline-end: 1px solid #320B10;
+  box-shadow: 6px 0 24px rgba(45, 14, 18, 0.14);
+}
+
+body.espace-maintenance .navigation-espace .logo-navigation {
+  inline-size: 100%;
+  padding: .35rem .5rem 1rem;
+  margin: 0 0 .5rem;
+  border-block-end: 1px solid rgba(255, 248, 238, 0.14);
+}
+
+body.espace-maintenance .navigation-espace a {
+  color: #F4E8DC;
+  text-decoration: none;
+  padding: .72rem .9rem;
+  border-radius: .65rem;
+  border-inline-start: 3px solid transparent;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+
+body.espace-maintenance .nav-liens {
+  display: grid;
+  gap: .3rem;
+}
+
+body.espace-maintenance .nav-liens a,
+body.espace-maintenance .profil button {
+  display: flex;
+  gap: .75rem;
+  align-items: safe center;
+  font-size: .95rem;
+  font-weight: 500;
+}
+
+body.espace-maintenance .nav-liens a:hover,
+body.espace-maintenance .nav-liens a:focus-visible {
+  background: rgba(255, 248, 238, 0.11);
+  color: #FFFDF9;
+}
+
+body.espace-maintenance .nav-liens a[aria-current="page"],
+body.espace-maintenance .nav-liens a[aria-current="page"]:hover {
+  background: linear-gradient(90deg, rgba(214, 174, 122, 0.34), rgba(214, 174, 122, 0.1));
+  color: #FFFDF9;
+  border-inline-start: 3px solid #D4A46A;
+  font-weight: 650;
+}
+
+body.espace-maintenance .navigation-espace svg {
+  inline-size: 1.18rem;
+  block-size: 1.18rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+body.espace-maintenance .nav-caption {
+  font: 600 .68rem/1.4 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  color: #DFC098;
+  padding: .45rem .75rem .2rem;
+}
+
+body.espace-maintenance .profil {
+  display: grid;
+  grid-template-columns: 2.35rem minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem;
+  margin-block-start: auto;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid rgba(255, 248, 238, 0.16);
+  font-size: .86rem;
+}
+
+body.espace-maintenance .profil b {
+  color: #FFFDF9;
+}
+
+body.espace-maintenance .profil small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #E7D6C3;
+}
+
+body.espace-maintenance .avatar {
+  background: linear-gradient(135deg, #EAD7BE, #C9975B);
+  color: #461219;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 1.02rem;
+  font-weight: 750;
+}
+
+body.espace-maintenance .profil form {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin: .2rem 0 0;
+}
+
+body.espace-maintenance .profil form button {
+  inline-size: 100%;
+  justify-content: center;
+  background: rgba(255, 248, 238, 0.08);
+  color: #FFF8EE;
+  border: 1px solid rgba(255, 248, 238, 0.24);
+  border-radius: .6rem;
+  padding: .56rem;
+  cursor: pointer;
+}
+
+body.espace-maintenance .profil form button:hover {
+  background: rgba(255, 248, 238, 0.17);
+}
+
+@media (min-width: 1100px) {
+  body.espace-maintenance:has(.navigation-espace) {
+    padding-inline-start: 17rem;
+  }
+  body.espace-maintenance .navigation-espace {
+    position: fixed;
+    inset: 0 auto 0 0;
+    inline-size: 17rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 1099px) {
+  body.espace-maintenance .navigation-espace {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .5rem 1rem;
+  }
+  body.espace-maintenance .navigation-espace .logo-navigation {
+    inline-size: 11.5rem;
+    padding: .2rem 0;
+    margin: 0;
+    border-block-end: 0;
+  }
+  body.espace-maintenance .nav-caption {
+    display: none;
+  }
+  body.espace-maintenance .nav-liens {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  body.espace-maintenance .profil {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    grid-template-columns: 2.1rem minmax(0, 9rem) auto;
+  }
+  body.espace-maintenance .profil form {
+    grid-column: auto;
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  body.espace-maintenance .navigation-espace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.espace-maintenance .profil {
+    grid-row: 2;
+    grid-template-columns: 2.1rem minmax(0, 1fr) auto;
+  }
+  body.espace-maintenance .nav-liens {
+    grid-row: 3;
+  }
+}
+
+/* Conteneur & En-tete */
+body.espace-maintenance main.container {
+  inline-size: min(94%, 1380px);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 2.8vw, 2.25rem) 3.5rem;
+}
+
+body.espace-maintenance .detail-topbar {
+  margin-block-end: .75rem;
+}
+
+body.espace-maintenance .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: #6B574C;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .92rem;
+}
+
+body.espace-maintenance .back-link:hover {
+  color: #5E1D25;
+}
+
+body.espace-maintenance .back-link svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.espace-maintenance .entete,
+body.espace-maintenance .page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+body.espace-maintenance .entete h1,
+body.espace-maintenance .page-title h1 {
+  margin: 0;
+  font: 600 clamp(1.65rem, 2.6vw, 2.25rem)/1.15 Georgia, 'Times New Roman', serif;
+  color: #2B1B17;
+  letter-spacing: -.015em;
+}
+
+body.espace-maintenance .entete .entete-sous-titre,
+body.espace-maintenance .page-title .muted,
+body.espace-maintenance .hero-welcome .entete-sous-titre {
+  margin: .35rem 0 0;
+  color: #6E5C52;
+  font-size: .96rem;
+}
+
+body.espace-maintenance .rubrique,
+body.espace-maintenance .eyebrow {
+  font: 600 .7rem/1.4 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #7A4B3E;
+  display: block;
+  margin-block-end: .3rem;
+}
+
+/* Banniere d'accueil claire sur Reporting (alignee sur la maquette) */
+body.espace-maintenance .hero-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, .9fr);
+  padding: 0;
+  overflow: clip;
+  margin-block-end: 1.35rem;
+}
+
+body.espace-maintenance .hero-welcome-copy {
+  padding: clamp(1.35rem, 2.6vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .35rem;
+}
+
+body.espace-maintenance .hero-welcome-copy h1 {
+  margin: 0;
+  font: 600 clamp(1.6rem, 2.5vw, 2.15rem)/1.15 Georgia, 'Times New Roman', serif;
+  color: #2B1B17;
+}
+
+body.espace-maintenance .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  margin-block-start: .65rem;
+}
+
+body.espace-maintenance .hero-welcome-media {
+  position: relative;
+  min-block-size: 11.5rem;
+  background: #EFE4D6;
+}
+
+body.espace-maintenance .hero-welcome-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #FFFCF8 0%, rgba(255, 252, 248, 0.35) 38%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.espace-maintenance .hero-welcome-media img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 820px) {
+  body.espace-maintenance .hero-welcome {
+    grid-template-columns: 1fr;
+  }
+  body.espace-maintenance .hero-welcome-media {
+    min-block-size: 9rem;
+    max-block-size: 11rem;
+  }
+  body.espace-maintenance .hero-welcome-media::before {
+    background: linear-gradient(180deg, #FFFCF8 0%, transparent 45%);
+  }
+}
+
+body.espace-maintenance .periode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .85rem;
+  border-radius: 999px;
+  background: #F6ECE0;
+  border: 1px solid #E3D3BF;
+  color: #4A2B24;
+  font-size: .86rem;
+}
+
+/* Alertes */
+body.espace-maintenance .avis,
+body.espace-maintenance .alert {
+  border: 1px solid #E2D4C3;
+  border-inline-start: .32rem solid #6B232C;
+  border-radius: .75rem;
+  padding: .85rem 1.15rem;
+  margin-block-end: 1.25rem;
+  font-weight: 600;
+  background: #FFFCF8;
+}
+
+body.espace-maintenance .avis.succes,
+body.espace-maintenance .alert.success {
+  border-inline-start-color: #246342;
+  background: #EAF6EE;
+  color: #1E5236;
+}
+
+body.espace-maintenance .avis.refus,
+body.espace-maintenance .alert.danger {
+  border-inline-start-color: #A42836;
+  background: #FCEBEE;
+  color: #841E2B;
+}
+
+/* Cartes */
+body.espace-maintenance .card,
+body.espace-maintenance .panel {
+  background: #FFFCF8;
+  border: 1px solid #E7DACA;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(68, 25, 29, 0.045);
+  padding: clamp(1.15rem, 2.2vw, 1.55rem);
+}
+
+body.espace-maintenance .card h2,
+body.espace-maintenance .panel h2 {
+  margin-block-start: 0;
+  font: 600 1.25rem/1.25 Georgia, 'Times New Roman', serif;
+  color: #2B1B17;
+}
+
+/* Grille KPI */
+body.espace-maintenance .indicateurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+body.espace-maintenance .indicateurs .card {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: 1.15rem 1.25rem;
+}
+
+body.espace-maintenance .kpi-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+body.espace-maintenance .kpi-icon {
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  border-radius: .7rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+body.espace-maintenance .kpi-icon svg {
+  inline-size: 1.18rem;
+  block-size: 1.18rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.espace-maintenance .kpi-icon.tone-gold { background: #F8EBD4; color: #906019; }
+body.espace-maintenance .kpi-icon.tone-green { background: #E2F3E8; color: #246342; }
+body.espace-maintenance .kpi-icon.tone-rose { background: #FCE3E6; color: #A42836; }
+body.espace-maintenance .kpi-icon.tone-burgundy { background: #F4E2E4; color: #6B232C; }
+body.espace-maintenance .kpi-icon.tone-sand { background: #F2E7D8; color: #6E5042; }
+
+body.espace-maintenance .indicateurs .card span.kpi-label {
+  font-size: .88rem;
+  color: #6E5C52;
+  font-weight: 600;
+}
+
+body.espace-maintenance .indicateurs .card strong {
+  font: 700 clamp(1.45rem, 2.2vw, 1.85rem)/1.15 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #2B1B17;
+  margin-block-start: .25rem;
+}
+
+body.espace-maintenance .indicateurs .card small {
+  font-size: .82rem;
+  color: #746359;
+}
+
+/* Barre de recherche & filtres dans les tableaux */
+body.espace-maintenance .table-toolbar,
+body.espace-maintenance .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem 1.35rem;
+  background: #FFFCF8;
+  border-block-end: 1px solid #ECE1D3;
+}
+
+body.espace-maintenance .search-input-wrap {
+  position: relative;
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+body.espace-maintenance .search-input-wrap svg {
+  position: absolute;
+  inset-inline-start: .85rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 1rem;
+  block-size: 1rem;
+  stroke: #7A695E;
+  fill: none;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+body.espace-maintenance .search-input-wrap input {
+  padding-inline-start: 2.35rem;
+}
+
+body.espace-maintenance .table-toolbar select,
+body.espace-maintenance .toolbar select {
+  inline-size: auto;
+  min-inline-size: 11.2rem;
+  flex: 0 1 12.5rem;
+}
+
+body.espace-maintenance .toolbar-count {
+  margin-inline-start: auto;
+  font-size: .85rem;
+  color: #746359;
+  font-weight: 600;
+}
+
+/* Filtres periode & Formulaires */
+body.espace-maintenance .filtre-periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .9rem 1rem;
+  margin-block-end: 1.5rem;
+}
+
+body.espace-maintenance .filtre-periode .field {
+  margin: 0;
+  min-inline-size: 11rem;
+  flex: 1 1 11rem;
+}
+
+body.espace-maintenance .filtre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+body.espace-maintenance .filtre-note {
+  margin: 0;
+  inline-size: 100%;
+  font-size: .84rem;
+  color: #746359;
+}
+
+body.espace-maintenance .layout-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+body.espace-maintenance .form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 960px) {
+  body.espace-maintenance .layout-split,
+  body.espace-maintenance .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.espace-maintenance .stack {
+  display: grid;
+  gap: 1.35rem;
+}
+
+body.espace-maintenance .field {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-block-end: 1rem;
+}
+
+body.espace-maintenance label {
+  font-weight: 600;
+  font-size: .92rem;
+  color: #3D2B24;
+}
+
+body.espace-maintenance input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+body.espace-maintenance select,
+body.espace-maintenance textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 42px;
+  padding: .58rem .85rem;
+  background: #FFFFFF;
+  color: #2D201B;
+  border: 1px solid #DDD0C0;
+  border-radius: 10px;
+  font: inherit;
+}
+
+body.espace-maintenance input:focus-visible,
+body.espace-maintenance select:focus-visible,
+body.espace-maintenance textarea:focus-visible {
+  outline: 2px solid #722F37;
+  outline-offset: 1px;
+  border-color: #722F37;
+}
+
+body.espace-maintenance textarea {
+  min-block-size: 6.5rem;
+  resize: vertical;
+}
+
+/* Boutons */
+body.espace-maintenance .button,
+body.espace-maintenance button[type="submit"],
+body.espace-maintenance .action-signature {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-block-size: 42px;
+  padding: .58rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: .94rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+body.espace-maintenance .button.primary,
+body.espace-maintenance button[type="submit"].primary,
+body.espace-maintenance .action-signature {
+  background: #5E1D25;
+  color: #FFFDF9;
+}
+
+body.espace-maintenance .button.primary:hover,
+body.espace-maintenance button[type="submit"].primary:hover,
+body.espace-maintenance .action-signature:hover {
+  background: #48141B;
+  color: #FFFDF9;
+}
+
+body.espace-maintenance .button.subtle {
+  background: #FAF4EC;
+  border-color: #E2D5C5;
+  color: #3D2B24;
+}
+
+body.espace-maintenance .button.subtle:hover {
+  background: #F1E5D6;
+  border-color: #D2C0AA;
+}
+
+body.espace-maintenance .button.btn-compact {
+  min-block-size: 34px;
+  padding: .36rem .75rem;
+  font-size: .85rem;
+  border-radius: 8px;
+}
+
+body.espace-maintenance .button svg,
+body.espace-maintenance .action-signature svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+body.espace-maintenance .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block-start: 1.25rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #ECE1D3;
+}
+
+/* En-tete fiche detail avec icone */
+body.espace-maintenance .dossier-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+}
+
+body.espace-maintenance .dossier-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-block-end: .2rem;
+}
+
+body.espace-maintenance .dossier-head h2 {
+  margin: 0;
+}
+
+body.espace-maintenance .dossier-icon,
+body.espace-maintenance .recap-icon-badge {
+  inline-size: 2.9rem;
+  block-size: 2.9rem;
+  border-radius: .8rem;
+  background: #F4E6D6;
+  color: #6B232C;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+body.espace-maintenance .recap-icon-badge {
+  margin-block-end: .75rem;
+}
+
+body.espace-maintenance .dossier-icon svg,
+body.espace-maintenance .recap-icon-badge svg {
+  inline-size: 1.38rem;
+  block-size: 1.38rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Liste definition fiche detail */
+body.espace-maintenance .detail-list,
+body.espace-maintenance .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+body.espace-maintenance .detail-list dt,
+body.espace-maintenance .facts dt {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #7A695E;
+}
+
+body.espace-maintenance .detail-list dd,
+body.espace-maintenance .facts dd {
+  margin: .2rem 0 0;
+  padding-block-end: .55rem;
+  border-block-end: 1px solid #ECE1D3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+body.espace-maintenance .description-bloc {
+  margin-block-start: 1.15rem;
+  padding: 1rem 1.15rem;
+  background: #FAF3EA;
+  border-inline-start: 3px solid #6B232C;
+  border-radius: .65rem;
+  white-space: pre-wrap;
+}
+
+/* Carte recapitulatif */
+body.espace-maintenance .recap-card {
+  background: #FFFCF8;
+}
+
+body.espace-maintenance .recap-media {
+  margin-block-start: 1rem;
+  border-radius: .8rem;
+  overflow: hidden;
+  border: 1px solid #E7DACA;
+  aspect-ratio: 16 / 9;
+}
+
+body.espace-maintenance .recap-media img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body.espace-maintenance .recap-items {
+  display: grid;
+  gap: .7rem;
+  margin: .85rem 0 0;
+}
+
+body.espace-maintenance .recap-item {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-block-end: .55rem;
+  border-block-end: 1px dashed #E2D5C5;
+  font-size: .92rem;
+}
+
+body.espace-maintenance .recap-item span {
+  color: #746359;
+}
+
+body.espace-maintenance .recap-item strong {
+  text-align: end;
+}
+
+/* Graphiques Chart.js */
+body.espace-maintenance .charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-block-end: 1.5rem;
+}
+
+@media (max-width: 980px) {
+  body.espace-maintenance .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.espace-maintenance .chart-box {
+  position: relative;
+  block-size: 300px;
+  inline-size: 100%;
+}
+
+/* Tableaux responsives & accessibles */
+body.espace-maintenance .table-panel {
+  padding: 0;
+  overflow: hidden;
+  margin-block-end: 1.5rem;
+}
+
+body.espace-maintenance .table-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: 1.05rem 1.35rem;
+  border-block-end: 1px solid #ECE1D3;
+}
+
+body.espace-maintenance .table-panel-header h2 {
+  margin: 0;
+}
+
+body.espace-maintenance .table-wrapper,
+body.espace-maintenance .table-scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+body.espace-maintenance table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: start;
+}
+
+body.espace-maintenance th,
+body.espace-maintenance td {
+  padding: .85rem 1.15rem;
+  border-block-end: 1px solid #EFE6DA;
+  vertical-align: middle;
+}
+
+body.espace-maintenance thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: #FAF4EC;
+  color: #6B584E;
+  font-size: .76rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 700;
+}
+
+body.espace-maintenance tbody tr:hover {
+  background: #FCF7F0;
+}
+
+body.espace-maintenance tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+body.espace-maintenance td.num,
+body.espace-maintenance th.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body.espace-maintenance td.col-action,
+body.espace-maintenance th.col-action {
+  text-align: end;
+  white-space: nowrap;
+}
+
+body.espace-maintenance .ref-code,
+body.espace-maintenance .reference {
+  font-family: Consolas, ui-monospace, monospace;
+  font-weight: 700;
+  color: #561820;
+  white-space: nowrap;
+}
+
+/* Badges semantiques (pastels conformes a la maquette) */
+body.espace-maintenance .badge {
+  display: inline-block;
+  padding: .28rem .72rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body.espace-maintenance .badge.statut-ouvert,
+body.espace-maintenance .badge.statut-affectee,
+body.espace-maintenance .badge.statut-pending {
+  background: #FBEED4;
+  color: #8E5A11;
+}
+
+body.espace-maintenance .badge.priorite-urgente,
+body.espace-maintenance .badge.statut-failed {
+  background: #FCE3E6;
+  color: #A42836;
+}
+
+body.espace-maintenance .badge.priorite-normale {
+  background: #FBEED4;
+  color: #8E5A11;
+}
+
+body.espace-maintenance .badge.priorite-faible,
+body.espace-maintenance .badge.statut-resolu,
+body.espace-maintenance .badge.statut-terminee,
+body.espace-maintenance .badge.statut-done,
+body.espace-maintenance .badge.active {
+  background: #E2F3E8;
+  color: #246342;
+}
+
+body.espace-maintenance .badge.statut-en_cours,
+body.espace-maintenance .badge.statut-processing {
+  background: #F3E2E6;
+  color: #6B232C;
+}
+
+body.espace-maintenance .badge.statut-cloture,
+body.espace-maintenance .badge.statut-cloturee,
+body.espace-maintenance .badge.statut-aucun,
+body.espace-maintenance .badge.archived {
+  background: #EFE9E1;
+  color: #5E4E43;
+}
+
+body.espace-maintenance .empty-state,
+body.espace-maintenance .empty {
+  padding: 2rem 1.4rem;
+  text-align: center;
+  color: #746359;
+}
+
+body.espace-maintenance .checklist-list {
+  margin: .5rem 0 1rem;
+  padding-inline-start: 1.25rem;
+}
+
+body.espace-maintenance .chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block-start: .45rem;
+}
+
+body.espace-maintenance .chip {
+  display: inline-block;
+  padding: .25rem .7rem;
+  background: #FAF3EA;
+  border: 1px solid #E2D5C5;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 600;
+}
+
+/* Lisibilité et densité des écrans F6/F7. */
+body.espace-maintenance label,
+body.espace-maintenance th,
+body.espace-maintenance .kpi-label {
+  color: #49372e;
+  font-size: .8rem;
+  font-weight: 750;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+body.espace-maintenance :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #8a4b18;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fffcf8;
+}
+body.espace-maintenance tbody tr:hover { background: #f3e8d8; }
+body.espace-maintenance .button.subtle.btn-compact {
+  padding: .38rem .62rem;
+  border-color: #dfd3c4;
+  background: transparent;
+  color: #66554a;
+  font-size: .82rem;
+}
+body.espace-maintenance .email-cell {
+  display: block;
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.espace-maintenance .actions-maintenance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+}
+body.espace-maintenance .actions-maintenance-grid > div {
+  min-width: 0;
+  padding: .7rem;
+  border: 1px solid #e7dbcd;
+  border-radius: .7rem;
+}
+body.espace-maintenance .actions-maintenance-grid h2 { font-size: 1.1rem; }
+body.espace-maintenance .action-maintenance-card { padding: 1rem; }
+body.espace-maintenance .action-maintenance-card > h2 { margin: 0 0 .7rem; font-size: 1.1rem; }
+body.espace-maintenance .corrections-table-wrapper table { table-layout: fixed; }
+body.espace-maintenance .corrections-table-wrapper th { white-space: nowrap; }
+body.espace-maintenance .corrections-table-wrapper th:nth-child(1) { width: 10rem; }
+body.espace-maintenance .corrections-table-wrapper th:nth-child(2) { width: 13rem; }
+body.espace-maintenance .corrections-table-wrapper th:nth-child(3) { width: 14rem; }
+body.espace-maintenance .corrections-table-wrapper th:nth-child(4),
+body.espace-maintenance .corrections-table-wrapper th:nth-child(5) { width: 22rem; }
+body.espace-maintenance .corrections-table-wrapper td { overflow-wrap: anywhere; }
+body.espace-maintenance .reporting-header {
+  display: grid;
+  grid-template-columns: minmax(15rem, .9fr) minmax(25rem, 1.3fr);
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: .75rem;
+  padding: 1rem 1.2rem;
+}
+body.espace-maintenance .reporting-heading h1 { margin: 0; font-size: clamp(1.45rem, 2vw, 2rem); }
+body.espace-maintenance .reporting-heading .entete-sous-titre { margin: .25rem 0; }
+body.espace-maintenance .reporting-meta { display: flex; align-items: center; gap: .75rem; font-size: .86rem; }
+body.espace-maintenance .reporting-filters {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(9rem, 1fr) auto;
+  align-items: end;
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+}
+body.espace-maintenance .reporting-filters .field { margin: 0; }
+body.espace-maintenance .reporting-filters .field label { margin-bottom: .2rem; }
+body.espace-maintenance .reporting-filters .filtre-note { grid-column: 1 / -1; margin: 0; font-size: .8rem; }
+body.espace-maintenance .indicateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+body.espace-maintenance .indicateurs .card { padding: 1rem; }
+body.espace-maintenance .indicateurs .card strong { font-size: 1.45rem; }
+body.espace-maintenance .charts-grid { gap: .9rem; }
+body.espace-maintenance .badge.statut-clos,
+body.espace-maintenance .badge.statut-fermee { background: #efe9e1; color: #49372e; }
+@media (max-width: 760px) {
+  body.espace-maintenance .indicateurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.espace-maintenance .actions-maintenance-grid { grid-template-columns: 1fr; }
+  body.espace-maintenance .reporting-header { grid-template-columns: 1fr; align-items: start; }
+  body.espace-maintenance .reporting-filters { grid-template-columns: 1fr 1fr; }
+  body.espace-maintenance .reporting-filters .filtre-actions { grid-column: 1 / -1; }
+}

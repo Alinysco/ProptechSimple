@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Vue d’ensemble', ~{::section})}"
+>
+	<section>
+		<div class="page-title">
+			<div>
+				<p class="eyebrow">Votre espace PropTech</p>
+				<h1>Vue d'ensemble</h1>
+				<p class="muted">Les informations utiles, dans le périmètre de vos droits.</p>
+			</div>
+			<a th:if="${gestionnaire}" class="button primary" th:href="@{/patrimoine/biens/nouveau}">Ajouter un bien</a>
+		</div>
+		<div class="indicateurs" th:if="${!statistiques.isEmpty()}">
+			<article class="card" th:each="stat : ${statistiques}">
+				<div class="kpi-head">
+					<span class="kpi-icon tone-burgundy" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3zM9 21v-7h6v7"/></svg>
+					</span>
+					<span class="kpi-label" th:text="${stat.key}"></span>
+				</div>
+				<strong th:text="${stat.value}"></strong>
+			</article>
+		</div>
+		<div class="dashboard-grid">
+			<article class="panel">
+				<h2>Votre patrimoine, en un endroit</h2>
+				<p th:if="${accesPatrimoine}">Consultez les biens autorisés, leurs équipements, périodes et documents.</p>
+				<a th:if="${accesPatrimoine}" class="button primary" th:href="@{/patrimoine/biens}">Consulter les biens</a>
+				<p th:unless="${accesPatrimoine}">
+					Votre compte est actif. Retrouvez les fonctionnalités de votre rôle dans le menu de navigation.
+				</p>
+			</article>
+			<article class="panel quiet">
+				<h2>Un historique préservé</h2>
+				<p>L'archivage conserve les données. Les biens archivés restent consultables selon vos autorisations.</p>
+				<p class="muted">Retrouvez les équipements, documents et périodes d'indisponibilité dans chaque fiche de bien.</p>
+			</article>
+		</div>
+	</section>
+</html>

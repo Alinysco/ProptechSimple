@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · PropTech</title>
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head>
+<body>
+<main class="signature-auth">
+  <section class="signature-intro photo-connexion">
+    <a th:replace="~{fragments/branding :: logo('connexion')}"></a>
+    <h1>Plus qu'un bien.<br><em>Un avenir.</em></h1>
+    <p>Votre patrimoine. Vos locations. Tout votre immobilier connecté.</p>
+  </section>
+  <section class="signature-form" aria-labelledby="connexion">
+    <p class="eyebrow">Espace sécurisé · Signature Architecture</p>
+    <h2 id="connexion">Bienvenue.</h2>
+    <p class="muted">Connectez-vous à votre espace immobilier.</p>
+    <p th:if="${succes}" th:text="${succes}" role="status" class="signature-alert"></p>
+    <p th:if="${param.error != null}" role="alert" class="signature-alert">Connexion impossible. Vérifiez vos identifiants ou réessayez avec Google.</p>
+    <p th:if="${param.logout != null}" role="status" class="signature-alert">Vous êtes déconnecté.</p>
+    <form method="post" th:action="@{/login}">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" maxlength="255" required autofocus>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="signature-action" type="submit">Se connecter ↗</button>
+    </form>
+    <p class="signature-separator">ou</p>
+    <a class="signature-google" th:href="@{/oauth2/authorization/google}">Continuer avec Google</a>
+    <p class="muted" style="margin-top:1.1rem">
+      Pas encore de compte ? <a th:href="@{/register}">Créer un compte candidat</a>
+    </p>
+    <a class="signature-back" th:href="@{/}">← Revenir à l'accueil</a>
+  </section>
+</main>
+</body>
+</html>

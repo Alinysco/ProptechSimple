@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogue des locations · PropTech</title>
+  <link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head>
+<body><nav th:replace="~{espace/navigation :: menu}"></nav>
+<main class="container">
+  <span class="rubrique">Immobilier à louer</span>
+  <h1>Catalogue des locations</h1>
+  <form class="card detail" method="get" th:action="@{/annonces/catalogue}" th:object="${filtre}">
+    <div class="filtres">
+      <label>Ville<input th:field="*{ville}" maxlength="120"></label>
+      <label>Type de bien
+        <select th:field="*{type}">
+          <option value=""></option>
+          <option th:each="t : ${typesBiens}" th:value="${t}" th:text="${t}"></option>
+        </select>
+      </label>
+      <label>Budget mensuel maximal, charges incluses (DH)<input type="number" min="0" step="0.01" th:field="*{budget}"></label>
+      <label>Surface minimale (m²)<input type="number" min="0" step="0.01" th:field="*{surface}"></label>
+      <label>Disponible le<input type="date" th:field="*{date}"></label>
+    </div>
+    <div role="alert" class="avis refus" th:if="${#fields.hasAnyErrors()}">
+      <p th:if="${#fields.hasErrors('ville')}">La ville accepte jusqu’à 120 caractères.</p>
+      <p th:if="${#fields.hasErrors('type')}">Le type accepte jusqu’à 80 caractères.</p>
+      <p th:if="${#fields.hasErrors('budget')}">Saisissez un budget positif ou nul, avec deux décimales au maximum.</p>
+      <p th:if="${#fields.hasErrors('surface')}">Saisissez une surface positive ou nulle, avec deux décimales au maximum.</p>
+      <p th:if="${#fields.hasErrors('date')}">Saisissez une date valide.</p>
+    </div>
+    <button type="submit">Rechercher</button> <a th:href="@{/annonces/catalogue}">Effacer les filtres</a>
+  </form>
+  <section th:if="${pagination != null}" aria-label="Résultats">
+    <p th:text="|${pagination.totalElements} annonce(s)|"></p>
+    <div class="vide card" th:if="${pagination.empty}">
+      <svg th:replace="~{espace/illustrations :: maison}"></svg>
+      <p>Aucune location ne correspond à ces critères.</p><a th:href="@{/annonces/catalogue}">Voir toutes les locations</a>
+    </div>
+    <div class="grille-biens">
+      <article class="card bien-carte" th:each="a : ${pagination.content}">
+        <div th:replace="~{annonces/photo :: couverture(${a.bien}, ${a.bien.type + ' · ' + a.bien.ville}, ${a.id}, ${couvertures.get(a.id)})}"></div>
+        <div class="corps-bien"><h2 th:text="${a.titre}"></h2>
+        <p th:text="|${a.bien.surface} m² · ${a.bien.adresse}|"></p>
+        <strong th:text="|${#numbers.formatDecimal(a.loyer + a.charges,1,'WHITESPACE',2,'COMMA')} DH / mois|"></strong>
+        <p th:text="|Loyer : ${a.loyer} DH · Charges : ${a.charges} DH|"></p>
+        <p th:text="|Disponible à partir du ${#temporals.format(a.dateDisponibilite,'dd/MM/yyyy')}|"></p>
+        <details><summary>Conditions de location</summary><p th:text="${a.conditions}"></p></details>
+      <div th:if="${roleEspace == 'CANDIDAT'}"><a class="secondary" th:href="@{/visites/demander(annonceId=${a.id})}">Choisir une visite</a>
+<details><summary>Déposer une candidature</summary><form method="post" th:action="@{/candidatures}"><input type="hidden" name="annonceId" th:value="${a.id}"><label>Commentaire partagé avec l’agent<textarea name="commentaire" maxlength="2000"></textarea></label><button>Envoyer ma candidature</button></form></details></div></div></article>
+    </div>
+    <nav class="onglets" aria-label="Pagination">
+      <a th:if="${pagination.hasPrevious()}" th:href="@{/annonces/catalogue(page=${pagination.number-1},taille=${pagination.size},ville=${filtre.ville},type=${filtre.type},budget=${filtre.budget},surface=${filtre.surface},date=${filtre.date})}">Précédent</a>
+      <a th:if="${pagination.hasNext()}" th:href="@{/annonces/catalogue(page=${pagination.number+1},taille=${pagination.size},ville=${filtre.ville},type=${filtre.type},budget=${filtre.budget},surface=${filtre.surface},date=${filtre.date})}">Suivant</a>
+    </nav>
+  </section>
+</main>
+</body></html>

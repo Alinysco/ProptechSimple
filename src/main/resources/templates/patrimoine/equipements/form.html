@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Équipement', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}/equipements(id=${bien.id})}">Retour aux équipements</a>
+		<div class="page-title">
+			<div>
+				<h1>Fiche équipement</h1>
+				<p class="muted" th:text="${bien.reference}"></p>
+			</div>
+		</div>
+		<form class="panel form-panel" th:action="@{${action}}" th:object="${form}" method="post">
+			<p class="alert danger" role="alert" th:if="${#fields.hasErrors('*')}">Vérifiez les champs indiqués.</p>
+			<div class="form-grid">
+				<div class="field">
+					<label for="nom">Nom de l'équipement</label>
+					<input id="nom" th:field="*{nom}" maxlength="150" required aria-describedby="nom-error">
+					<span id="nom-error" class="field-error" th:errors="*{nom}"></span>
+				</div>
+				<div class="field">
+					<label for="etat">État</label>
+					<input id="etat" th:field="*{etat}" maxlength="150" required aria-describedby="etat-error">
+					<span id="etat-error" class="field-error" th:errors="*{etat}"></span>
+				</div>
+			</div>
+			<div class="form-actions">
+				<button class="button primary" type="submit">Enregistrer</button>
+				<a class="button subtle" th:href="@{/patrimoine/biens/{id}/equipements(id=${bien.id})}">Annuler</a>
+			</div>
+		</form>
+	</section>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Équipements', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens/{id}(id=${bien.id})}" th:text="|Retour à ${bien.reference}|"></a>
+		<div class="page-title">
+			<div>
+				<h1>Équipements</h1>
+				<p class="muted">Les caractéristiques matérielles du bien.</p>
+			</div>
+			<a
+				class="button primary"
+				th:if="${gestionnaire and bien.actif}"
+				th:href="@{/patrimoine/biens/{id}/equipements/nouveau(id=${bien.id})}"
+			>Ajouter un équipement</a>
+		</div>
+		<div class="panel table-panel">
+			<div th:replace="~{patrimoine/equipements/table :: table(${equipements},${bien},${gestionnaire})}"></div>
+			<nav th:replace="~{fragments/pagination :: pagination(${equipements},${'/patrimoine/biens/' + bien.id + '/equipements'})}"></nav>
+		</div>
+	</section>
+</html>

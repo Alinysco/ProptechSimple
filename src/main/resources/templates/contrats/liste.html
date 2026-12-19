@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Contrats de location')}"></head>
+<body class="espace-maintenance">
+<nav th:replace="~{fragments :: menu(pageCourante='contrats')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <header class="entete">
+        <div>
+            <h1>Contrats de location</h1>
+            <p class="entete-sous-titre">Suivez le cycle de vie des baux, leurs versions, échéances et historique d'audit.</p>
+        </div>
+        <a sec:authorize="hasRole('GESTIONNAIRE')" th:href="@{/contrats/nouveau}" class="action-signature">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nouveau contrat
+        </a>
+    </header>
+
+    <section class="card table-panel">
+        <form th:action="@{/contrats}" method="get" class="table-toolbar">
+            <label for="statut">Filtrer par statut</label>
+            <select id="statut" name="statut">
+                <option value="">Tous les statuts</option>
+                <option th:each="s : ${statuts}"
+                        th:value="${s}"
+                        th:selected="${statutFiltre == s}"
+                        th:text="${s}"></option>
+            </select>
+            <button type="submit" class="button subtle">Filtrer</button>
+            <span class="toolbar-count" th:text="${contrats.totalElements} + ' contrat(s)'"></span>
+        </form>
+
+        <p class="empty-state" th:if="${contrats.empty}">Aucun contrat trouvé dans votre périmètre.</p>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Liste des contrats"
+             th:unless="${contrats.empty}">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Bien</th>
+                    <th scope="col">Locataire</th>
+                    <th scope="col">Période</th>
+                    <th scope="col">Loyer + Charges</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" class="col-action">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${contrats}">
+                    <td><span class="ref-code" th:text="${c.reference()}"></span></td>
+                    <td th:text="${c.bienReference()}"></td>
+                    <td th:text="${c.locataireEmail()}"></td>
+                    <td th:if="${c.versionCourante() != null}"
+                        th:text="${#temporals.format(c.versionCourante().dateDebut(), 'dd/MM/yyyy') + ' → ' + #temporals.format(c.versionCourante().dateFin(), 'dd/MM/yyyy')}"></td>
+                    <td th:if="${c.versionCourante() == null}">-</td>
+                    <td th:if="${c.versionCourante() != null}"
+                        th:text="${c.versionCourante().loyer().add(c.versionCourante().charges()) + ' DH'}"></td>
+                    <td th:if="${c.versionCourante() == null}">-</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="'statut-' + ${#strings.toLowerCase(c.statut().name())}"
+                              th:text="${c.statut()}"></span>
+                    </td>
+                    <td class="col-action">
+                        <a class="button subtle btn-compact" th:href="@{/contrats/{id}(id=${c.id()})}">Consulter</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pagination" aria-label="Pagination des contrats" th:unless="${contrats.empty}">
+            <span th:text="|${contrats.totalElements} résultat(s) · Page ${contrats.number + 1} sur ${T(java.lang.Math).max(1, contrats.totalPages)}|"></span>
+            <div class="actions">
+                <a class="button subtle"
+                   th:if="${contrats.hasPrevious()}"
+                   th:href="@{/contrats(page=${contrats.number - 1},statut=${statutFiltre})}">Précédente</a>
+                <a class="button subtle"
+                   th:if="${contrats.hasNext()}"
+                   th:href="@{/contrats(page=${contrats.number + 1},statut=${statutFiltre})}">Suivante</a>
+            </div>
+        </nav>
+    </section>
+</main>
+</body>
+</html>

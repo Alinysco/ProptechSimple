@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PropTech, votre plateforme de gestion immobilière.">
+  <title>PropTech — Signature Architecture</title>
+  <link rel="stylesheet" href="proptech-signature.css" th:href="@{/css/proptech-signature.css}">
+</head>
+<body class="pt-landing">
+<header>
+  <a th:replace="~{fragments/branding :: logo('accueil')}"></a>
+  <a class="pt-login" href="/login" th:href="@{/login}">Se connecter ↗</a>
+</header>
+<main class="pt-hero">
+  <div class="pt-grid" aria-hidden="true"></div>
+  <div class="pt-copy">
+    <p class="pt-kicker"><span class="pt-live" aria-hidden="true"></span> L’ART DE VALORISER VOTRE PATRIMOINE</p>
+    <h1><span>Plus qu'un</span><span class="pt-blue">bien.</span><span class="pt-pink">Un avenir.</span></h1>
+    <p class="pt-description">Votre patrimoine. Vos locations.<br>Tout votre immobilier connecté.</p>
+    <a class="pt-cta" href="/login" th:href="@{/login}">Entrer dans PropTech <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="pt-visual">
+    <svg viewBox="0 0 440 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pt-house-title pt-house-desc">
+      <title id="pt-house-title">Maison architecturale connectée</title>
+      <desc id="pt-house-desc">Une maison en tracé vectoriel entourée des modules de gestion de PropTech.</desc>
+      <defs>
+        <linearGradient id="pt-house-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c4e43" stop-opacity=".48"/><stop offset="1" stop-color="#722f37" stop-opacity=".10"/></linearGradient>
+      </defs>
+      <g class="pt-fine">
+        <path d="M30 321L217 414 421 307M15 345L198 437M68 306L260 405M105 284L301 385M147 268L343 366M195 255L389 345M20 384L315 248M58 410L365 270M112 433L408 292"/>
+        <ellipse cx="229" cy="322" rx="173" ry="81" stroke-dasharray="3 8"/>
+      </g>
+      <g class="pt-blueprint">
+        <path d="M96 167L204 104 344 169V322L218 367 96 298Z" fill="url(#pt-house-fill)"/>
+        <path class="pt-wire" d="M96 167L204 104 344 169 218 230 96 167V298L218 367V230M218 367L344 322V169"/>
+        <path class="pt-wire" d="M80 166L196 55 291 91 359 165 344 177 218 121 96 179ZM80 166L218 121 291 91M196 55L218 121M204 104L196 55M96 167L218 121 344 169"/>
+        <path class="pt-wire" d="M95 176L217 238 344 179M95 235L218 298 344 248M100 301L217 360 340 316"/>
+        <path class="pt-wire" d="M129 192L178 217V252L129 228ZM135 200L172 219V244L135 225ZM153 209V235M129 211L178 237"/>
+        <path class="pt-wire" d="M247 237L314 211V263L247 290ZM253 241L307 220V258L253 280ZM280 230V269M247 264L314 237"/>
+        <path class="pt-wire" d="M117 258L172 286V326L117 296ZM123 266L166 288V316L123 294ZM144 276V305"/>
+        <path class="pt-wire" d="M230 298L340 256 382 277 269 323 230 298V339L269 361 382 315V277M269 323V361M223 297L340 251 390 275 269 324 223 302ZM230 306L269 330 382 283"/>
+        <path class="pt-wire" d="M282 331L302 323V348L282 356ZM322 316L365 299V321L322 339ZM328 318L359 306V319L328 333M343 313V327M194 293L214 304V350L194 339ZM199 301L209 306V342L199 337"/>
+        <path class="pt-fine" d="M105 159L193 73M118 154L204 85M132 150L214 96M145 147L222 106M235 125L306 103M252 132L315 113M267 139L326 126M286 147L338 140M302 155L348 152"/>
+        <path class="pt-wire" d="M130 133L162 101 191 111 158 142ZM142 132L163 110 179 116 158 136ZM85 304L218 378 399 312M92 315L218 385 403 320M218 367V385M269 361L287 370 399 326"/>
+        <path class="pt-fine" d="M218 243L344 190M218 250L344 197M218 257L344 204M99 244L218 304M99 249L218 309M71 160V300M65 160H79M65 300H79M96 326L218 395M96 320V331M218 389V402M218 395L354 346M354 340V352"/>
+        <path d="M96 167L204 104 344 169M218 367L344 322M218 230L344 169" fill="none" stroke="#fff1d6" stroke-width="1.7"/>
+        <path d="M196 55L291 91 359 165M269 323L382 277" fill="none" stroke="#722f37" stroke-width="1.7"/>
+        <g fill="#722f37" class="pt-signal"><circle cx="196" cy="55" r="2.5"/><circle cx="218" cy="367" r="2.5"/><circle cx="344" cy="169" r="2.5"/></g>
+        <path class="pt-fine" d="M375 247V291M375 277L360 257M375 269L385 246M375 280L390 262M375 259L368 238"/>
+        <path class="pt-wire" d="M365 290H385L381 305H369Z"/>
+      </g>
+      <g fill="none" stroke="#fff1d6" stroke-width=".9" stroke-dasharray="3 4">
+        <path d="M115 87H155L190 67M312 89L282 115M97 202L129 211M327 199L342 223M103 354L163 335M316 385L300 350"/>
+      </g>
+        <circle class="pt-moving-light" r="2.2" fill="#fff8e5" aria-hidden="true"><animateMotion dur="4s" begin="-0.00s" repeatCount="indefinite" path="M115 87H155L190 67"/></circle>
+        <circle class="pt-moving-light" r="2.2" fill="#fff8e5" aria-hidden="true"><animateMotion dur="5s" begin="-0.55s" repeatCount="indefinite" path="M312 89L282 115"/></circle>
+        <circle class="pt-moving-light" r="2.2" fill="#fff8e5" aria-hidden="true"><animateMotion dur="6s" begin="-1.10s" repeatCount="indefinite" path="M97 202L129 211"/></circle>
+        <circle class="pt-moving-light" r="2.2" fill="#fff8e5" aria-hidden="true"><animateMotion dur="4s" begin="-1.65s" repeatCount="indefinite" path="M327 199L342 223"/></circle>
+        <circle class="pt-moving-light" r="2.2" fill="#fff8e5" aria-hidden="true"><animateMotion dur="5s" begin="-2.20s" repeatCount="indefinite" path="M103 354L163 335"/></circle>
+        <circle class="pt-moving-light" r="2.2" fill="#fff8e5" aria-hidden="true"><animateMotion dur="6s" begin="-2.75s" repeatCount="indefinite" path="M316 385L300 350"/></circle>
+      <g font-family="'Segoe UI', sans-serif">
+        <g class="pt-floating">
+          <rect x="17" y="60" width="124" height="39" rx="5" fill="#fffaf1" stroke="#b7a89a"/>
+          <path d="M26 78l8-7 8 7v9H26zM32 87v-8h5v8" fill="none" stroke="#722f37" stroke-width="1.4"/>
+          <text x="49" y="76" fill="#342923" font-size="9" font-weight="600">Patrimoine</text><text x="49" y="89" fill="#68584e" font-size="7.5">Biens et propriétaires</text>
+        </g>
+        <g class="pt-floating">
+          <rect x="283" y="40" width="139" height="39" rx="5" fill="#722F37" stroke="#E8DCC6"/>
+          <path d="M293 55l13-5v16l-13-5zM296 62l2 7M289 55v6h4" fill="none" stroke="#E8DCC6" stroke-width="1.4"/>
+          <text x="313" y="56" fill="#fff8ee" font-size="9" font-weight="600">Commercialisation</text><text x="313" y="69" fill="#f1dfce" font-size="7.5">Annonces</text>
+        </g>
+        <g class="pt-floating">
+          <rect x="5" y="181" width="118" height="39" rx="5" fill="#fffaf1" stroke="#b7a89a"/>
+          <g fill="none" stroke="#722f37" stroke-width="1.4"><rect x="14" y="192" width="15" height="14" rx="2"/><path d="M18 190v5m7-5v5m-11 3h15"/></g>
+          <text x="36" y="197" fill="#342923" font-size="9" font-weight="600">Smart Calendar</text><text x="36" y="210" fill="#68584e" font-size="7.5">Visites et rendez-vous</text>
+        </g>
+        <g class="pt-floating">
+          <rect x="307" y="187" width="130" height="39" rx="5" fill="#f5e8df" stroke="#b99b92"/>
+          <g fill="none" stroke="#722f37" stroke-width="1.4"><circle cx="323" cy="199" r="4"/><path d="M315 214v-4q8-8 16 0v4"/></g>
+          <text x="338" y="203" fill="#342923" font-size="9" font-weight="600">Candidatures</text><text x="338" y="216" fill="#68584e" font-size="7.5">Dossiers et décisions</text>
+        </g>
+        <g class="pt-floating">
+          <rect x="10" y="342" width="125" height="39" rx="5" fill="#722F37" stroke="#E8DCC6"/>
+          <path d="M20 351h11l4 4v17H20zM24 360h7m-7 5h7" fill="none" stroke="#E8DCC6" stroke-width="1.4"/>
+          <text x="43" y="358" fill="#fff8ee" font-size="9" font-weight="600">Contrats</text><text x="43" y="371" fill="#f1dfce" font-size="7.5">Gestion locative</text>
+        </g>
+        <g class="pt-floating">
+          <rect x="266" y="374" width="155" height="39" rx="5" fill="#fffaf1" stroke="#b7a89a"/>
+          <g fill="none" stroke="#722f37" stroke-width="1.4"><rect x="276" y="385" width="17" height="14" rx="2"/><path d="M276 390h17m-7 5h4"/></g>
+          <text x="301" y="390" fill="#342923" font-size="9" font-weight="600">Loyers et paiements</text><text x="301" y="403" fill="#68584e" font-size="7.5">Suivi financier</text>
+        </g>
+        <g class="pt-floating">
+          <rect x="143" y="397" width="113" height="33" rx="5" fill="#fffaf1" stroke="#b7a89a"/>
+          <path d="M153 407l5 5 4-4a6 6 0 0 1-7 8l-4 4-3-3 4-4a6 6 0 0 1 1-6z" fill="none" stroke="#722f37" stroke-width="1.2"/>
+          <text x="169" y="411" fill="#342923" font-size="9" font-weight="600">Interventions</text><text x="169" y="422" fill="#68584e" font-size="7.5">Maintenance</text>
+        </g>
+      </g>
+      <g transform="translate(367 100)" fill="none" stroke="#722f37" stroke-width="1.4" class="pt-signal"><path d="M18 0L0 26H14L7 49 34 18H18Z"/></g>
+    </svg>
+  </div>
+</main>
+<footer><span>PROPTECH © 2026</span><span>L’ART D’HABITER.</span></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link th:replace="~{fragments/branding :: favicon}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouvelle annonce · PropTech</title>
+  <link rel="stylesheet" href="../../static/css/annonces-brouillon.css" th:href="@{/css/annonces-brouillon.css}">
+  <script defer src="../../static/js/annonces-brouillon.js" th:src="@{/js/annonces-brouillon.js}"></script>
+
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container bar-content">
+      <a href="/" th:replace="~{fragments/branding :: logo('accueil')}"><img src="../../static/images/branding/proptech.png" width="180" alt="PropTech"></a>
+      <span class="workspace">Espace agent immobilier</span>
+    </div>
+  </header>
+  <main class="container">
+    <p class="trail">Commercialisation <span aria-hidden="true">/</span> Annonces</p>
+    <h1 id="page-title" tabindex="-1">Nouvelle annonce</h1>
+    <p class="demo-note"><strong>Démonstration locale</strong> · Biens fictifs. Les saisies sont effacées au rechargement.</p>
+    <noscript>Activez JavaScript pour essayer le parcours de démonstration.</noscript>
+    <div class="layout">
+      <form id="draft" class="card" autocomplete="off">
+        <fieldset>
+          <legend>Bien immobilier</legend>
+          <label for="bienId">Bien à commercialiser <small>(obligatoire)</small></label>
+          <select id="bienId" name="bienId" required>
+            <option value="">Sélectionnez un bien</option>
+            <!-- À l’intégration, le serveur fournira uniquement les biens autorisés. -->
+            <option value="demo-01" data-description="Appartement · 86 m² · Bien actif">ELJ-001 · Résidence Atlas, El Jadida</option>
+            <option value="demo-02" data-description="Villa · 145 m² · Bien actif temporairement indisponible">CAS-002 · Villa Les Palmiers, Casablanca</option>
+          </select>
+          <p id="property-info" class="hint"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Présentation de l’annonce</legend>
+          <label for="titre">Titre <small>(obligatoire)</small></label>
+          <input id="titre" name="titre" required placeholder="Ex. Appartement lumineux à El Jadida">
+          <label for="conditions">Conditions de location</label>
+          <textarea id="conditions" name="conditions" rows="3" placeholder="Ex. Location longue durée, disponible non meublé"></textarea>
+        </fieldset>
+        <fieldset>
+          <legend>Loyer et disponibilité</legend>
+          <div class="amounts">
+            <div><label for="loyer">Loyer mensuel</label><div class="money"><input type="number" id="loyer" name="loyer" min="0.01" step="0.01"><span>DH</span></div></div>
+            <div><label for="charges">Charges mensuelles</label><div class="money"><input type="number" id="charges" name="charges" min="0" step="0.01" aria-describedby="charges-help"><span>DH</span></div></div>
+          </div>
+          <p class="hint" id="charges-help">Si le bien est sans charges, indiquez 0 DH.</p>
+          <label for="dateDisponibilite">Disponible à partir du</label>
+          <input type="date" id="dateDisponibilite" name="dateDisponibilite">
+        </fieldset>
+        <footer><button id="save" type="submit" disabled>Enregistrer le brouillon</button></footer>
+      </form>
+
+      <section id="detail" class="card detail" aria-labelledby="listing-title" hidden>
+        <span class="badge">BROUILLON</span>
+        <h2 id="listing-title"></h2>
+        <p class="hint">Enregistrement simulé dans cet aperçu.</p>
+        <dl>
+          <dt>Bien immobilier</dt><dd id="detail-bien"></dd>
+          <dt>Conditions de location</dt><dd id="detail-conditions"></dd>
+          <dt>Loyer mensuel</dt><dd id="detail-loyer"></dd>
+          <dt>Charges mensuelles</dt><dd id="detail-charges"></dd>
+          <dt>Disponible à partir du</dt><dd id="detail-date"></dd>
+        </dl>
+        <button type="button" class="secondary" id="back">Revenir au formulaire</button>
+      </section>
+
+      <aside class="card progress-panel" aria-labelledby="progress-title">
+        <div class="progress-head">
+          <h2 id="progress-title">Avant publication</h2>
+          <p id="summary" role="status">0 sur 6 renseignés</p>
+          <progress id="progress" value="0" max="6" aria-labelledby="summary"></progress>
+        </div>
+        <ul id="checklist">
+          <li data-field="bienId">Bien immobilier</li>
+          <li data-field="titre">Titre de l’annonce</li>
+          <li data-field="conditions">Conditions de location</li>
+          <li data-field="loyer">Loyer mensuel</li>
+          <li data-field="charges">Charges mensuelles</li>
+          <li data-field="dateDisponibilite">Date de disponibilité</li>
+        </ul>
+        <p class="panel-foot">Le bien et le titre suffisent pour enregistrer un brouillon.</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

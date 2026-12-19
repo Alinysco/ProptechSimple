@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments/head :: head('Inscription')}"></head>
+	<body>
+		<main class="signature-auth">
+			<section class="signature-intro photo-connexion">
+				<a th:replace="~{fragments/branding :: logo('connexion')}"></a>
+				<h1>Votre prochain<br><em>chapitre commence ici.</em></h1>
+				<p>Créez votre compte candidat. Les accès internes sont attribués par un responsable habilité.</p>
+			</section>
+			<section class="signature-form" aria-labelledby="titre">
+				<p class="eyebrow">Espace sécurisé · Signature Architecture</p>
+				<h2 id="titre">Créer un compte</h2>
+				<p class="muted">Un accès personnel et sécurisé à votre espace immobilier.</p>
+				<form th:action="@{/register}" th:object="${form}" method="post" class="form-stack">
+					<div class="alert danger" role="alert" th:if="${#fields.hasErrors('*')}">
+						Vérifiez les champs indiqués ci-dessous.
+					</div>
+					<label for="email">Adresse email</label>
+					<input
+						id="email"
+						type="email"
+						th:field="*{email}"
+						autocomplete="username"
+						maxlength="255"
+						required
+						aria-describedby="email-error"
+					>
+					<span id="email-error" class="field-error" th:errors="*{email}"></span>
+					<label for="password">Mot de passe</label>
+					<input
+						id="password"
+						name="password"
+						type="password"
+						autocomplete="new-password"
+						minlength="12"
+						maxlength="64"
+						required
+						aria-describedby="password-help password-error"
+					>
+					<small id="password-help">12 à 64 caractères, dans la limite de 72 octets UTF-8.</small>
+					<span id="password-error" class="field-error" th:errors="*{password}"></span>
+					<button class="signature-action" type="submit">Créer mon compte ↗</button>
+				</form>
+				<p class="muted">Déjà inscrit ? <a th:href="@{/login}">Se connecter</a></p>
+				<a class="signature-back" th:href="@{/}">← Revenir à l'accueil</a>
+			</section>
+		</main>
+	</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head>
+  <link th:replace="~{fragments/branding :: favicon}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tableau de bord · PropTech</title><link rel="stylesheet" th:href="@{/css/annonces-brouillon.css}">
+  <link rel="stylesheet" th:href="@{/css/proptech-signature.css}">
+</head><body><nav th:replace="~{espace/navigation :: menu}"></nav><main class="container"><header class="entete panorama"><div><span class="rubrique">Vue d’ensemble</span><h1>Tableau de bord</h1></div>
+<a class="action-signature" th:href="@{/annonces/nouveau}">＋ Créer une annonce</a></header>
+<div class="indicateurs">
+  <a class="card" th:href="@{/annonces/mes-annonces(statut='PUBLIEE')}"><span>Annonces publiées</span><strong th:text="${publiees}"></strong><i aria-hidden="true">↗</i></a>
+  <a class="card" th:href="@{/annonces/mes-brouillons}"><span>Brouillons</span><strong th:text="${brouillons}"></strong><i aria-hidden="true">↗</i></a>
+  <a class="card" th:href="@{/visites}"><span>Visites</span><strong th:text="${totalVisites}"></strong><i aria-hidden="true">↗</i></a>
+  <a class="card" th:href="@{/candidatures}"><span>Candidatures</span><strong th:text="${totalDossiers}"></strong><i aria-hidden="true">↗</i></a>
+</div>
+<div class="activites">
+  <section class="card detail">
+    <span class="rubrique">Sept jours dès aujourd’hui</span><h2>Visites confirmées</h2>
+    <div class="vide" th:if="${visitesSemaine.empty}"><svg th:replace="~{espace/illustrations :: maison}"></svg>Aucune visite confirmée sur cette période.</div>
+    <a class="activite" th:each="v : ${visitesSemaine}" th:href="@{/visites/{id}(id=${v.id})}"><b th:text="${v.titreAnnonce}"></b><time th:text="${#temporals.format(v.debut,'dd/MM · HH:mm')}"></time></a>
+    <a class="raccourci" th:href="@{/creneaux-agents}">Gérer mes disponibilités ↗</a>
+  </section>
+  <section class="card detail">
+    <span class="rubrique">Derniers dépôts</span><h2>Candidatures</h2>
+    <div class="vide" th:if="${derniersDossiers.empty}"><svg th:replace="~{espace/illustrations :: maison}"></svg>Aucun dossier reçu pour le moment.</div>
+    <a class="activite" th:each="c : ${derniersDossiers}" th:href="@{/candidatures/{id}(id=${c.id})}"><b th:text="${c.titreAnnonce}"></b><span class="badge" th:text="${c.statut}"></span></a>
+    <a class="raccourci" th:href="@{/candidatures}">Ouvrir le pipeline ↗</a>
+  </section>
+</div></main></body></html>

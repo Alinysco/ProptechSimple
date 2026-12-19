@@ -1,0 +1,8 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="couverture(bien, libelle, annonceId, photoId)" class="couverture"
+     th:with="typeBien=${#strings.toLowerCase(#strings.trim(bien.type))},
+              nomPhoto=${#lists.contains({'appartement','villa','studio','duplex','maison','bureau'}, typeBien) ? typeBien : 'immobilier'}">
+  <img th:if="${photoId != null}" th:src="@{/annonces/{a}/photos/{p}(a=${annonceId},p=${photoId})}" alt="Photo principale du bien" loading="lazy">
+  <img th:unless="${photoId != null}" th:src="@{/images/{nom}.jpg(nom=${nomPhoto})}" loading="lazy" decoding="async" alt="">
+  <span class="badge" th:text="${libelle}"></span>
+  <small th:if="${photoId == null}">Photo illustrative</small>
+</div>

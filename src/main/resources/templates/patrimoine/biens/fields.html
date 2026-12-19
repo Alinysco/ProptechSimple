@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<div th:fragment="fields" class="form-grid">
+		<div class="field wide">
+			<label for="adresse">Adresse</label>
+			<input id="adresse" th:field="*{adresse}" maxlength="500" required aria-describedby="adresse-error">
+			<span id="adresse-error" class="field-error" th:errors="*{adresse}"></span>
+		</div>
+		<div class="field">
+			<label for="ville">Ville</label>
+			<input id="ville" th:field="*{ville}" maxlength="120" required aria-describedby="ville-error">
+			<span id="ville-error" class="field-error" th:errors="*{ville}"></span>
+		</div>
+		<div class="field">
+			<label for="type">Type de bien</label>
+			<input id="type" th:field="*{type}" maxlength="80" required aria-describedby="type-help type-error">
+			<small id="type-help">Par exemple : appartement, maison, local.</small>
+			<span id="type-error" class="field-error" th:errors="*{type}"></span>
+		</div>
+		<div class="field">
+			<label for="surface">Surface (m²)</label>
+			<input
+				id="surface"
+				type="number"
+				th:field="*{surface}"
+				min="0.01"
+				max="9999999999.99"
+				step="0.01"
+				required
+				aria-describedby="surface-error"
+			>
+			<span id="surface-error" class="field-error" th:errors="*{surface}"></span>
+		</div>
+	</div>
+</html>

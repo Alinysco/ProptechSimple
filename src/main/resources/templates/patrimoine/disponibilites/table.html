@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+	<div th:fragment="table(page,bien,gestionnaire)" class="table-scroll" tabindex="0" role="region" aria-label="Périodes d'indisponibilité du bien">
+		<table>
+			<caption class="sr-only">Périodes d'indisponibilité du bien</caption>
+			<thead>
+				<tr>
+					<th scope="col">Période</th>
+					<th scope="col">Motif</th>
+					<th scope="col">Bloquante</th>
+					<th scope="col" th:if="${gestionnaire and bien.actif}">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="d : ${page}">
+					<td>
+						<strong th:text="${#temporals.format(d.debut,'dd/MM/yyyy')}"></strong>
+						<small th:text="${d.fin != null ? 'au ' + #temporals.format(d.fin,'dd/MM/yyyy') : 'Sans date de fin'}"></small>
+					</td>
+					<td th:text="${d.motif}"></td>
+					<td>
+						<span
+							class="badge"
+							th:classappend="${d.bloquante ? 'archived' : 'active'}"
+							th:text="${d.bloquante ? 'Oui' : 'Non'}"
+						></span>
+					</td>
+					<td th:if="${gestionnaire and bien.actif}">
+						<div class="actions">
+							<a class="button subtle btn-compact" th:href="@{/patrimoine/biens/{id}/disponibilites/{did}/modifier(id=${bien.id},did=${d.id})}">Modifier</a>
+							<details>
+								<summary class="text-danger">Supprimer</summary>
+								<form th:action="@{/patrimoine/biens/{id}/disponibilites/{did}/supprimer(id=${bien.id},did=${d.id})}" method="post">
+									<p>Supprimer cette période ?</p>
+									<button class="button danger" type="submit">Confirmer la suppression</button>
+								</form>
+							</details>
+						</div>
+					</td>
+				</tr>
+				<tr th:if="${page.empty}">
+					<td colspan="4" class="empty">Aucune période enregistrée pour ce bien.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</html>

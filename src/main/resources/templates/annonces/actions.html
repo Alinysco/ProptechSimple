@@ -1,0 +1,37 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="actions(annonce, carte)"
+     th:with="brouillon=${annonce.statut.name() == 'BROUILLON'}, publiee=${annonce.statut.name() == 'PUBLIEE'}"
+     class="actions-annonce">
+  <div th:if="${brouillon}" class="etat-brouillon">
+    <span th:if="${carte}" th:text="|Complétude · ${annonce.completude}/6|"></span>
+    <div th:if="${annonce.completude < 6}" th:id="|manques-${annonce.id}|" class="champs-manquants">
+      À compléter avant publication
+      <ul>
+        <li th:if="${annonce.bien == null}">Bien</li>
+        <li th:if="${#strings.isEmpty(#strings.trim(annonce.titre))}">Titre</li>
+        <li th:if="${#strings.isEmpty(#strings.trim(annonce.conditions))}">Conditions de location</li>
+        <li th:if="${annonce.loyer == null or annonce.loyer <= 0}">Loyer</li>
+        <li th:if="${annonce.charges == null or annonce.charges < 0}">Charges (0 DH accepté)</li>
+        <li th:if="${annonce.dateDisponibilite == null}">Date de disponibilité</li>
+      </ul>
+    </div>
+  </div>
+  <div class="choix-annonce" th:if="${carte or brouillon or publiee}">
+    <a th:if="${carte}" th:href="@{/annonces/{id}(id=${annonce.id})}">Consulter</a>
+    <a th:if="${brouillon}" th:href="@{/annonces/{id}/modifier(id=${annonce.id})}">Modifier</a>
+    <button th:if="${brouillon or publiee}" type="button" class="ouvrir-confirmation" aria-haspopup="dialog"
+            th:disabled="${brouillon and annonce.completude < 6}"
+            th:attr="aria-controls=|confirmation-${annonce.id}|,aria-describedby=${brouillon and annonce.completude < 6 ? 'manques-' + annonce.id : null}"
+            th:text="${brouillon ? 'Publier' : 'Désactiver'}"></button>
+  </div>
+  <dialog th:if="${brouillon or publiee}" class="confirmation-annonce"
+          th:id="|confirmation-${annonce.id}|" th:attr="aria-labelledby=|question-${annonce.id}|">
+    <h2 th:id="|question-${annonce.id}|" th:text="${brouillon ? 'Publier cette annonce ?' : 'Désactiver cette annonce ?'}"></h2>
+    <p th:text="${annonce.titre}"></p>
+    <p th:text="${brouillon ? 'Une fois publiée, cette annonce ne sera plus modifiable.' : 'Cette annonce disparaîtra du catalogue. Sa fiche restera accessible dans Désactivées.'}"></p>
+    <form class="choix-annonce" method="post"
+          th:action="@{/annonces/{id}/{operation}(id=${annonce.id},operation=${brouillon ? 'publier' : 'desactiver'})}">
+      <button type="button" class="annuler-confirmation" autofocus>Annuler</button>
+      <button type="submit" th:text="${brouillon ? 'Confirmer la publication' : 'Confirmer la désactivation'}"></button>
+    </form>
+  </dialog>
+</div>

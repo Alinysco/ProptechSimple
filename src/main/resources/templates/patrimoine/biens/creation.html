@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html
+	lang="fr"
+	xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page('Ajouter un bien', ~{::section})}"
+>
+	<section>
+		<a class="back-link" th:href="@{/patrimoine/biens}">Retour au patrimoine</a>
+		<div class="page-title">
+			<div>
+				<h1>Ajouter un bien</h1>
+				<p class="muted">Renseignez les caractéristiques et son propriétaire.</p>
+			</div>
+		</div>
+		<form class="panel form-panel" th:action="@{/patrimoine/biens}" th:object="${form}" method="post">
+			<div class="alert danger" role="alert" th:if="${#fields.hasErrors('*')}">
+				Le bien n'a pas été enregistré. Vérifiez les champs indiqués.
+			</div>
+			<div class="form-grid">
+				<div class="field">
+					<label for="reference">Référence unique</label>
+					<input id="reference" th:field="*{reference}" maxlength="80" required aria-describedby="reference-error">
+					<span id="reference-error" class="field-error" th:errors="*{reference}"></span>
+				</div>
+				<div class="field">
+					<label for="proprietaireId">Propriétaire actif</label>
+					<select id="proprietaireId" th:field="*{proprietaireId}" required aria-describedby="proprietaire-error">
+						<option value="">Choisir un propriétaire</option>
+						<option th:each="p : ${proprietaires}" th:value="${p.id}" th:text="${p.email}"></option>
+					</select>
+					<span id="proprietaire-error" class="field-error" th:errors="*{proprietaireId}"></span>
+				</div>
+			</div>
+			<p class="alert" th:if="${proprietaires.isEmpty()}">
+				Aucun propriétaire actif n'est disponible. Un responsable habilité doit d'abord provisionner le compte.
+			</p>
+			<div th:replace="~{patrimoine/biens/fields :: fields}"></div>
+			<div class="form-actions">
+				<button class="button primary" type="submit">Créer le bien</button>
+				<a class="button subtle" th:href="@{/patrimoine/biens}">Annuler</a>
+			</div>
+		</form>
+	</section>
+</html>
