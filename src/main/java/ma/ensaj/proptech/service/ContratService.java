@@ -25,11 +25,15 @@ import ma.ensaj.proptech.dto.response.ContratResponse;
 import ma.ensaj.proptech.dto.response.JournalAuditResponse;
 import ma.ensaj.proptech.dto.response.OtpResponse;
 import ma.ensaj.proptech.dto.response.VersionContratResponse;
+import ma.ensaj.proptech.entity.Annonce;
 import ma.ensaj.proptech.entity.Bien;
+import ma.ensaj.proptech.entity.Candidature;
 import ma.ensaj.proptech.entity.Contrat;
 import ma.ensaj.proptech.entity.Echeance;
 import ma.ensaj.proptech.entity.JournalAudit;
 import ma.ensaj.proptech.entity.OutboxEvent;
+import ma.ensaj.proptech.entity.StatutAnnonce;
+import ma.ensaj.proptech.entity.StatutCandidature;
 import ma.ensaj.proptech.entity.StatutContrat;
 import ma.ensaj.proptech.entity.StatutPaiement;
 import ma.ensaj.proptech.entity.StatutVersionContrat;
@@ -38,7 +42,9 @@ import ma.ensaj.proptech.entity.VersionContrat;
 import ma.ensaj.proptech.exception.BusinessException;
 import ma.ensaj.proptech.exception.OtpException;
 import ma.ensaj.proptech.exception.ResourceNotFoundException;
+import ma.ensaj.proptech.repository.jpa.AnnonceRepository;
 import ma.ensaj.proptech.repository.jpa.BienRepository;
+import ma.ensaj.proptech.repository.jpa.CandidatureRepository;
 import ma.ensaj.proptech.repository.jpa.ContratRepository;
 import ma.ensaj.proptech.repository.jpa.EcheanceRepository;
 import ma.ensaj.proptech.repository.jpa.JournalAuditRepository;
@@ -66,6 +72,8 @@ public class ContratService {
     private final PaiementRepository paiementRepository;
     private final JournalAuditRepository journalAuditRepository;
     private final BienRepository bienRepository;
+    private final CandidatureRepository candidatureRepository;
+    private final AnnonceRepository annonceRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final OtpService otpService;
     private final UtilisateurCourant utilisateurCourant;
@@ -170,6 +178,17 @@ public class ContratService {
             throw BusinessException.conflict("Impossible de créer un contrat sur un bien archivé.");
         }
 
+        if (request.candidatureId() != null) {
+            Candidature candidature = candidatureRepository.findById(request.candidatureId())
+                .orElseThrow(() -> new ResourceNotFoundException("Candidature introuvable : " + request.candidatureId()));
+            if (candidature.getStatut() != StatutCandidature.ACCEPTEE) {
+                throw BusinessException.conflict("Seule une candidature acceptée peut être associée à un contrat.");
+            }
+            if (!candidature.getAnnonce().getBien().getId().equals(bien.getId())) {
+                throw BusinessException.conflict("La candidature ne correspond pas au bien immobilier sélectionné.");
+            }
+        }
+
         Utilisateur locataire = utilisateurRepository.findById(request.locataireId())
             .orElseThrow(() -> new ResourceNotFoundException("Locataire introuvable : " + request.locataireId()));
         if (!locataire.isActif() || !"LOCATAIRE".equals(locataire.getRole().getNom())) {
@@ -239,7 +258,8 @@ public class ContratService {
         verifierAbsenceChevauchement(bienId, versionCourante.getDateDebut(), versionCourante.getDateFin(), contratId);
 
         contrat.setStatut(StatutContrat.SIGNE);
-        contrat = contratRepository.save(contrat);
+        contrat = contratRepository.saveAndFlush(contrat);
+        desactiverAnnoncesIncompatibles(bienId);
 
         enregistrerAudit(contrat, gestionnaire, "SIGNATURE_CONTRAT",
             "Contrat signé (période réservée du " + versionCourante.getDateDebut() + " au " + versionCourante.getDateFin() + ").");
@@ -279,7 +299,8 @@ public class ContratService {
         );
 
         contrat.setStatut(StatutContrat.ACTIF);
-        contrat = contratRepository.save(contrat);
+        contrat = contratRepository.saveAndFlush(contrat);
+        desactiverAnnoncesIncompatibles(bienId);
 
         int nbEcheancesCreees = genererEcheancesManquantes(contrat, versionCourante);
 
@@ -335,8 +356,11 @@ public class ContratService {
         nouvelleVersion.setDateEffet(request.dateEffet());
         nouvelleVersion.setAuteur(gestionnaire);
         nouvelleVersion.setMotif(request.motif().trim());
-        nouvelleVersion = versionContratRepository.save(nouvelleVersion);
+        nouvelleVersion = versionContratRepository.saveAndFlush(nouvelleVersion);
 
+        if (STATUTS_BLOQUANTS.contains(contrat.getStatut())) {
+            desactiverAnnoncesIncompatibles(bienId);
+        }
         if (contrat.getStatut() == StatutContrat.ACTIF) {
             ajusterEcheancesFuturesNonReglees(contrat, nouvelleVersion);
             genererEcheancesManquantes(contrat, nouvelleVersion);
@@ -531,6 +555,12 @@ public class ContratService {
     private void verrouillerBien(Long bienId) {
         bienRepository.findByIdForUpdate(bienId)
             .orElseThrow(() -> new ResourceNotFoundException("Bien introuvable : " + bienId));
+    }
+
+    private void desactiverAnnoncesIncompatibles(Long bienId) {
+        for (Annonce annonce : annonceRepository.trouverPublieesIncompatiblesPourBien(bienId)) {
+            annonce.setStatut(StatutAnnonce.DESACTIVEE);
+        }
     }
 
     private Contrat chargerContrat(Long contratId) {

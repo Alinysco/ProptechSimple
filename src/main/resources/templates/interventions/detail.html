@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments :: head('Détail d\'une intervention')}"></head>
 <body class="espace-maintenance">
 <nav th:replace="~{fragments :: menu(pageCourante='interventions')}"></nav>
@@ -171,7 +172,7 @@
                 </div>
             </section>
 
-            <div th:unless="${gestionnaire}">
+            <div sec:authorize="hasRole('PRESTATAIRE')">
                 <section class="card" th:if="${intervention.statut() == 'AFFECTEE'}">
                     <h2>Démarrer l'intervention</h2>
                     <form th:action="@{/interventions/{id}/avancer(id=${intervention.id()})}" method="post">

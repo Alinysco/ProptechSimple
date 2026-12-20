@@ -73,7 +73,7 @@ public class SecurityConfig {
         http
             .userDetailsService(userDetailsService)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/oauth2/**", "/login/**", "/register", "/error", "/access-denied").permitAll()
                 .anyRequest().authenticated()

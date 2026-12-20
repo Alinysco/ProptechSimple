@@ -68,7 +68,7 @@
                 <div class="description-bloc" th:text="${incident.description()}"></div>
             </section>
 
-            <section class="card table-panel" th:if="${gestionnaire}">
+            <section class="card table-panel" th:if="${gestionnaire or proprietaire}">
                 <div class="table-panel-header">
                     <h2>Interventions associées</h2>
                 </div>

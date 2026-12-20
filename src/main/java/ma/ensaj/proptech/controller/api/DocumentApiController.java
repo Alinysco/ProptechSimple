@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import ma.ensaj.proptech.dto.response.DocumentResponse;
 import ma.ensaj.proptech.service.DocumentService;
@@ -35,7 +37,7 @@ public class DocumentApiController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DocumentResponse> upload(
-            @PathVariable Long bienId,
+            @PathVariable @Min(1) Long bienId,
             @RequestParam("file") MultipartFile file) {
         DocumentResponse response = documentService.upload(bienId, file);
         URI location = URI.create("/api/biens/" + bienId + "/documents/" + response.id());
@@ -44,24 +46,24 @@ public class DocumentApiController {
 
     @GetMapping
     public ResponseEntity<Page<DocumentResponse>> findAll(
-            @PathVariable Long bienId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int taille) {
+            @PathVariable @Min(1) Long bienId,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int taille) {
         Pageable pageable = PageRequest.of(page, taille, Sort.by(Sort.Direction.DESC, "creeLe", "id"));
         return ResponseEntity.ok(documentService.findByBien(bienId, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<DocumentResponse> findById(
-            @PathVariable Long bienId,
-            @PathVariable Long id) {
+            @PathVariable @Min(1) Long bienId,
+            @PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(documentService.findById(bienId, id));
     }
 
     @GetMapping("/{id}/download")
     public ResponseEntity<byte[]> download(
-            @PathVariable Long bienId,
-            @PathVariable Long id) {
+            @PathVariable @Min(1) Long bienId,
+            @PathVariable @Min(1) Long id) {
         DownloadedFile document = documentService.download(bienId, id);
         ContentDisposition disposition = ContentDisposition.attachment()
             .filename(document.nomOriginal(), StandardCharsets.UTF_8).build();
@@ -76,8 +78,8 @@ public class DocumentApiController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
-            @PathVariable Long bienId,
-            @PathVariable Long id) {
+            @PathVariable @Min(1) Long bienId,
+            @PathVariable @Min(1) Long id) {
         documentService.delete(bienId, id);
         return ResponseEntity.noContent().build();
     }

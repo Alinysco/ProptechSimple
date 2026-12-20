@@ -25,18 +25,24 @@ import ma.ensaj.proptech.dto.request.ContratAvenantRequest;
 import ma.ensaj.proptech.dto.request.ContratCreateRequest;
 import ma.ensaj.proptech.dto.request.OtpVerificationRequest;
 import ma.ensaj.proptech.dto.response.ContratResponse;
+import ma.ensaj.proptech.entity.Annonce;
 import ma.ensaj.proptech.entity.Bien;
+import ma.ensaj.proptech.entity.Candidature;
 import ma.ensaj.proptech.entity.Contrat;
 import ma.ensaj.proptech.entity.Echeance;
 import ma.ensaj.proptech.entity.OutboxEvent;
 import ma.ensaj.proptech.entity.Role;
+import ma.ensaj.proptech.entity.StatutAnnonce;
+import ma.ensaj.proptech.entity.StatutCandidature;
 import ma.ensaj.proptech.entity.StatutContrat;
 import ma.ensaj.proptech.entity.StatutVersionContrat;
 import ma.ensaj.proptech.entity.Utilisateur;
 import ma.ensaj.proptech.entity.VersionContrat;
 import ma.ensaj.proptech.exception.BusinessException;
 import ma.ensaj.proptech.exception.OtpException;
+import ma.ensaj.proptech.repository.jpa.AnnonceRepository;
 import ma.ensaj.proptech.repository.jpa.BienRepository;
+import ma.ensaj.proptech.repository.jpa.CandidatureRepository;
 import ma.ensaj.proptech.repository.jpa.ContratRepository;
 import ma.ensaj.proptech.repository.jpa.EcheanceRepository;
 import ma.ensaj.proptech.repository.jpa.JournalAuditRepository;
@@ -54,6 +60,8 @@ class ContratServiceTest {
     private PaiementRepository paiementRepository;
     private JournalAuditRepository auditRepository;
     private BienRepository bienRepository;
+    private CandidatureRepository candidatureRepository;
+    private AnnonceRepository annonceRepository;
     private UtilisateurRepository utilisateurRepository;
     private OtpService otpService;
     private UtilisateurCourant utilisateurCourant;
@@ -72,6 +80,8 @@ class ContratServiceTest {
         paiementRepository = mock(PaiementRepository.class);
         auditRepository = mock(JournalAuditRepository.class);
         bienRepository = mock(BienRepository.class);
+        candidatureRepository = mock(CandidatureRepository.class);
+        annonceRepository = mock(AnnonceRepository.class);
         utilisateurRepository = mock(UtilisateurRepository.class);
         otpService = mock(OtpService.class);
         utilisateurCourant = mock(UtilisateurCourant.class);
@@ -79,8 +89,8 @@ class ContratServiceTest {
 
         contratService = new ContratService(
             contratRepository, versionRepository, echeanceRepository, paiementRepository,
-            auditRepository, bienRepository, utilisateurRepository, otpService,
-            utilisateurCourant, outboxService
+            auditRepository, bienRepository, candidatureRepository, annonceRepository,
+            utilisateurRepository, otpService, utilisateurCourant, outboxService
         );
 
         gestionnaire = user(1L, "gest@test.ma", "GESTIONNAIRE");
@@ -150,6 +160,7 @@ class ContratServiceTest {
         when(bienRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(bien));
         when(contratRepository.findByIdForUpdate(100L)).thenReturn(Optional.of(c));
         when(contratRepository.save(any(Contrat.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(contratRepository.saveAndFlush(any(Contrat.class))).thenAnswer(inv -> inv.getArgument(0));
         when(versionRepository.findByContrat_IdAndStatut(100L, StatutVersionContrat.VALIDEE)).thenReturn(Optional.of(v));
         when(versionRepository.findVersionsActivesPourBien(eq(10L), anyList(), eq(StatutVersionContrat.VALIDEE)))
             .thenReturn(List.of());
@@ -194,6 +205,11 @@ class ContratServiceTest {
             saved.setId(201L);
             return saved;
         });
+        when(versionRepository.saveAndFlush(any(VersionContrat.class))).thenAnswer(inv -> {
+            VersionContrat saved = inv.getArgument(0);
+            saved.setId(201L);
+            return saved;
+        });
         when(echeanceRepository.findByContrat_IdOrderByPeriodeAsc(100L)).thenReturn(List.of(jan, fev, mar));
         when(echeanceRepository.findPeriodesByContratId(100L)).thenReturn(Set.of("2026-01", "2026-02", "2026-03"));
         when(paiementRepository.existsByEcheance_IdAndStatutIn(eq(2L), anyList())).thenReturn(true); // Février déjà payé
@@ -210,6 +226,53 @@ class ContratServiceTest {
         assertEquals(new BigDecimal("4500.00"), jan.getMontant()); // avant dateEffet -> inchangé
         assertEquals(new BigDecimal("4500.00"), fev.getMontant()); // déjà payé -> inchangé
         assertEquals(new BigDecimal("5300.00"), mar.getMontant()); // futur non payé -> ajusté
+    }
+
+    @Test
+    void creerContratRefuseCandidatureNonAccepteeOuAutreBien() {
+        Annonce annonceAutreBien = new Annonce();
+        Bien autreBien = new Bien();
+        autreBien.setId(99L);
+        annonceAutreBien.setBien(autreBien);
+
+        Candidature candidatureRefusee = new Candidature();
+        candidatureRefusee.setId(7L);
+        candidatureRefusee.setStatut(StatutCandidature.EN_ETUDE);
+        candidatureRefusee.setAnnonce(annonceAutreBien);
+
+        when(bienRepository.findById(10L)).thenReturn(Optional.of(bien));
+        when(candidatureRepository.findById(7L)).thenReturn(Optional.of(candidatureRefusee));
+
+        ContratCreateRequest req = new ContratCreateRequest(
+            "CTR-CAND-1", 10L, 2L, 7L,
+            LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31),
+            new BigDecimal("4000"), new BigDecimal("500"), 5, "Test"
+        );
+        assertThrows(BusinessException.class, () -> contratService.creer(req));
+
+        candidatureRefusee.setStatut(StatutCandidature.ACCEPTEE);
+        assertThrows(BusinessException.class, () -> contratService.creer(req));
+    }
+
+    @Test
+    void signerDesactiveAnnoncePublieeIncompatible() {
+        Contrat c = contrat(100L, StatutContrat.VALIDE);
+        VersionContrat v = version(200L, c, 1, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+        Annonce annoncePubliee = new Annonce();
+        annoncePubliee.setId(50L);
+        annoncePubliee.setStatut(StatutAnnonce.PUBLIEE);
+
+        when(contratRepository.findById(100L)).thenReturn(Optional.of(c));
+        when(bienRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(bien));
+        when(contratRepository.findByIdForUpdate(100L)).thenReturn(Optional.of(c));
+        when(contratRepository.saveAndFlush(any(Contrat.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(versionRepository.findByContrat_IdAndStatut(100L, StatutVersionContrat.VALIDEE)).thenReturn(Optional.of(v));
+        when(versionRepository.findVersionsActivesPourBien(eq(10L), anyList(), eq(StatutVersionContrat.VALIDEE)))
+            .thenReturn(List.of());
+        when(annonceRepository.trouverPublieesIncompatiblesPourBien(10L)).thenReturn(List.of(annoncePubliee));
+
+        contratService.signer(100L);
+        assertEquals(StatutAnnonce.DESACTIVEE, annoncePubliee.getStatut());
     }
 
     private Utilisateur user(Long id, String email, String roleNom) {

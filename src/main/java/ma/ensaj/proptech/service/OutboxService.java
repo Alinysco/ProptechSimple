@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,7 @@ public class OutboxService {
     private final ObjectMapper objectMapper;
 
     /** Enregistre un événement générique (Contrat, Paiement, Visite, Candidature) dans outbox_events. */
-    @Transactional
+    @Transactional(propagation = Propagation.MANDATORY)
     public OutboxEvent publier(String typeEvenement, String typeAgregat, Long agregatId, Map<String, Object> payload) {
         if (typeEvenement == null || typeEvenement.isBlank()
                 || typeAgregat == null || typeAgregat.isBlank()
@@ -56,7 +57,7 @@ public class OutboxService {
     }
 
     /** Enregistre une transition de statut pour Visite ou Candidature (F3). */
-    @Transactional
+    @Transactional(propagation = Propagation.MANDATORY)
     public void publierTransitionF3(String agregat, Long agregatId, Long annonceId, Enum<?> avant, Enum<?> apres) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("annonceId", annonceId);
@@ -66,7 +67,7 @@ public class OutboxService {
     }
 
     /** Enregistre un rapport technique d'intervention (F6) et retourne son numéro de version. */
-    @Transactional
+    @Transactional(propagation = Propagation.MANDATORY)
     public int publierRapportTechnique(
             Intervention intervention,
             Long auteurId,

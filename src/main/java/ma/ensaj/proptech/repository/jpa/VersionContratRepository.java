@@ -52,4 +52,20 @@ public interface VersionContratRepository extends JpaRepository<VersionContrat, 
         @Param("statuts") Collection<StatutContrat> statuts,
         @Param("statutVersion") StatutVersionContrat statutVersion
     );
+
+    @Query("""
+        SELECT COUNT(v) FROM VersionContrat v
+        WHERE v.contrat.bien.id = :bienId
+          AND v.contrat.statut IN :statutsBloquants
+          AND v.statut = :statutVersion
+          AND (:fin IS NULL OR v.dateDebut <= :fin)
+          AND v.dateFin >= :debut
+        """)
+    long countChevauchementsActifs(
+        @Param("bienId") Long bienId,
+        @Param("debut") LocalDate debut,
+        @Param("fin") LocalDate fin,
+        @Param("statutsBloquants") Collection<StatutContrat> statutsBloquants,
+        @Param("statutVersion") StatutVersionContrat statutVersion
+    );
 }

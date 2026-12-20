@@ -33,13 +33,19 @@ public class IncidentController {
     private final InterventionService interventionService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('LOCATAIRE','GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('LOCATAIRE','GESTIONNAIRE','PROPRIETAIRE')")
     public String liste(Principal principal, Authentication auth, Model model) {
-        boolean gestionnaire = estGestionnaire(auth);
-        model.addAttribute("incidents", gestionnaire
-            ? incidentService.tous(principal.getName())
-            : incidentService.mesIncidents(principal.getName()));
+        boolean gestionnaire = aRole(auth, "ROLE_GESTIONNAIRE");
+        boolean proprietaire = aRole(auth, "ROLE_PROPRIETAIRE");
+        if (gestionnaire) {
+            model.addAttribute("incidents", incidentService.tous(principal.getName()));
+        } else if (proprietaire) {
+            model.addAttribute("incidents", incidentService.incidentsProprietaire(principal.getName()));
+        } else {
+            model.addAttribute("incidents", incidentService.mesIncidents(principal.getName()));
+        }
         model.addAttribute("gestionnaire", gestionnaire);
+        model.addAttribute("proprietaire", proprietaire);
         return "incidents/liste";
     }
 
@@ -72,14 +78,18 @@ public class IncidentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('LOCATAIRE','GESTIONNAIRE','PRESTATAIRE')")
+    @PreAuthorize("hasAnyRole('LOCATAIRE','GESTIONNAIRE','PRESTATAIRE','PROPRIETAIRE')")
     public String detail(@PathVariable Long id, Principal principal, Authentication auth, Model model) {
-        boolean gestionnaire = estGestionnaire(auth);
+        boolean gestionnaire = aRole(auth, "ROLE_GESTIONNAIRE");
+        boolean proprietaire = aRole(auth, "ROLE_PROPRIETAIRE");
         model.addAttribute("incident", incidentService.detail(id, principal.getName()));
         model.addAttribute("gestionnaire", gestionnaire);
+        model.addAttribute("proprietaire", proprietaire);
 
-        if (gestionnaire) {
+        if (gestionnaire || proprietaire) {
             model.addAttribute("interventions", interventionService.parIncident(id, principal.getName()));
+        }
+        if (gestionnaire) {
             model.addAttribute("prestataires", interventionService.prestataires(principal.getName()));
             model.addAttribute("categories", trier(Incident.CATEGORIES));
             model.addAttribute("priorites", trier(Incident.PRIORITES));
@@ -133,9 +143,9 @@ public class IncidentController {
         return "redirect:/incidents/" + id;
     }
 
-    private boolean estGestionnaire(Authentication auth) {
+    private boolean aRole(Authentication auth, String role) {
         for (GrantedAuthority authority : auth.getAuthorities()) {
-            if ("ROLE_GESTIONNAIRE".equals(authority.getAuthority())) {
+            if (role.equals(authority.getAuthority())) {
                 return true;
             }
         }

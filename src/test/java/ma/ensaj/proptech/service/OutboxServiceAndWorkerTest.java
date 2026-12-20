@@ -45,7 +45,10 @@ class OutboxServiceAndWorkerTest {
         ObjectMapper objectMapper = JsonMapper.builder().build();
 
         outboxService = new OutboxService(outboxRepository, objectMapper);
-        worker = new OutboxSyncWorker(outboxRepository, rapportTechniqueService, evenementActiviteService, objectMapper);
+        OutboxProcessorService processorService = new OutboxProcessorService(
+            outboxRepository, rapportTechniqueService, evenementActiviteService, objectMapper
+        );
+        worker = new OutboxSyncWorker(processorService);
 
         when(outboxRepository.save(any(OutboxEvent.class))).thenAnswer(inv -> inv.getArgument(0));
     }

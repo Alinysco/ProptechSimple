@@ -8,17 +8,31 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+
+import javax.crypto.SecretKey;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import ma.ensaj.proptech.config.JwtConfig;
 
 import ma.ensaj.proptech.dto.request.RegisterRequest;
 import ma.ensaj.proptech.dto.response.UtilisateurResponse;
@@ -120,5 +134,76 @@ class SecurityAndOtpTest {
         assertTrue(otpService.verifierHash(42L, "123456", hash));
         assertFalse(otpService.verifierHash(42L, "999999", hash));
         assertFalse(otpService.verifierHash(43L, "123456", hash));
+    }
+
+    @Test
+    void jwtConfigEtJwtServiceValidentSignatureExpirationIssuerEtClaims() {
+        String secret32Bytes = Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes());
+        String autreSecret32Bytes = Base64.getEncoder().encodeToString("fedcba9876543210fedcba9876543210".getBytes());
+
+        JwtConfig config = new JwtConfig();
+        ReflectionTestUtils.setField(config, "secret", secret32Bytes);
+        ReflectionTestUtils.setField(config, "issuer", "proptech");
+
+        SecretKey key = config.jwtSecretKey();
+        JwtEncoder encoder = config.jwtEncoder(key);
+        JwtDecoder decoder = config.jwtDecoder(key);
+
+        JwtService jwtService = new JwtService(encoder);
+        ReflectionTestUtils.setField(jwtService, "expiration", 3600L);
+        ReflectionTestUtils.setField(jwtService, "issuer", "proptech");
+
+        UsernamePasswordAuthenticationToken auth = UsernamePasswordAuthenticationToken.authenticated(
+            "gest@test.ma", null, List.of(new SimpleGrantedAuthority("ROLE_GESTIONNAIRE"))
+        );
+        String token = jwtService.generateToken(auth);
+        Jwt decoded = decoder.decode(token);
+        assertEquals("gest@test.ma", decoded.getSubject());
+        assertEquals(List.of("ROLE_GESTIONNAIRE"), decoded.getClaimAsStringList("roles"));
+
+        // Mauvais secret -> rejeté
+        JwtConfig autreConfig = new JwtConfig();
+        ReflectionTestUtils.setField(autreConfig, "secret", autreSecret32Bytes);
+        ReflectionTestUtils.setField(autreConfig, "issuer", "proptech");
+        JwtDecoder autreDecoder = autreConfig.jwtDecoder(autreConfig.jwtSecretKey());
+        assertThrows(JwtException.class, () -> autreDecoder.decode(token));
+
+        // Token expiré -> rejeté
+        JwtClaimsSet claimsExpires = JwtClaimsSet.builder()
+            .issuer("proptech")
+            .issuedAt(Instant.now().minusSeconds(7200))
+            .expiresAt(Instant.now().minusSeconds(3600))
+            .subject("gest@test.ma")
+            .build();
+        String tokenExpire = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claimsExpires))
+            .getTokenValue();
+        assertThrows(JwtException.class, () -> decoder.decode(tokenExpire));
+
+        // Mauvais issuer -> rejeté
+        JwtClaimsSet claimsMauvaisIssuer = JwtClaimsSet.builder()
+            .issuer("autre-app")
+            .issuedAt(Instant.now())
+            .expiresAt(Instant.now().plusSeconds(3600))
+            .subject("gest@test.ma")
+            .build();
+        String tokenMauvaisIssuer = encoder.encode(
+            JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claimsMauvaisIssuer)
+        ).getTokenValue();
+        assertThrows(JwtException.class, () -> decoder.decode(tokenMauvaisIssuer));
+
+        // Claim exp manquant -> rejeté
+        JwtClaimsSet claimsSansExp = JwtClaimsSet.builder()
+            .issuer("proptech")
+            .issuedAt(Instant.now())
+            .subject("gest@test.ma")
+            .build();
+        String tokenSansExp = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claimsSansExp))
+            .getTokenValue();
+        assertThrows(JwtException.class, () -> decoder.decode(tokenSansExp));
+
+        // Secret trop court -> rejeté
+        JwtConfig court = new JwtConfig();
+        ReflectionTestUtils.setField(court, "secret", Base64.getEncoder().encodeToString("trop-court".getBytes()));
+        assertThrows(IllegalStateException.class, court::jwtSecretKey);
     }
 }

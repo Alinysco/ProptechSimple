@@ -10,6 +10,8 @@ public interface IncidentRepository
 
     List<Incident> findByLocataireIdOrderByDateSignalementDesc(Long locataireId);
 
+    List<Incident> findByBien_Proprietaire_IdOrderByDateSignalementDesc(Long proprietaireId);
+
     List<Incident> findAllByOrderByDateSignalementDesc();
 
     boolean existsByBien_IdAndStatutNot(Long bienId, String statut);

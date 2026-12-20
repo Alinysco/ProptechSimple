@@ -85,6 +85,15 @@ public class IncidentService {
         return resultats;
     }
 
+    public List<IncidentResponse> incidentsProprietaire(String email) {
+        Utilisateur proprietaire = utilisateurCourant.exigerRolePourEmail(email, "PROPRIETAIRE");
+        List<IncidentResponse> resultats = new ArrayList<>();
+        for (Incident i : incidentRepository.findByBien_Proprietaire_IdOrderByDateSignalementDesc(proprietaire.getId())) {
+            resultats.add(toResponse(i));
+        }
+        return resultats;
+    }
+
     public List<IncidentResponse> tous(String email) {
         utilisateurCourant.exigerRolePourEmail(email, "GESTIONNAIRE");
         List<IncidentResponse> resultats = new ArrayList<>();
@@ -99,6 +108,8 @@ public class IncidentService {
         Incident incident = trouver(id);
 
         boolean autorise = utilisateurCourant.aRole(utilisateur, "GESTIONNAIRE")
+            || (utilisateurCourant.aRole(utilisateur, "PROPRIETAIRE")
+                && incident.getBien().getProprietaire().getId().equals(utilisateur.getId()))
             || (utilisateurCourant.aRole(utilisateur, "LOCATAIRE") && incident.getLocataire().getId().equals(utilisateur.getId()))
             || (utilisateurCourant.aRole(utilisateur, "PRESTATAIRE")
                 && interventionRepository.existsByIncidentIdAndPrestataireId(id, utilisateur.getId()));
@@ -144,7 +155,8 @@ public class IncidentService {
             incident.getDateSignalement(),
             incident.getBien().getId(),
             incident.getBien().getReference(),
-            incident.getLocataire().getEmail()
+            incident.getLocataire().getEmail(),
+            incident.getBien().getType()
         );
     }
 

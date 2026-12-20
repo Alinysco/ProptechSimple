@@ -13,6 +13,8 @@ public interface InterventionRepository
 
     List<Intervention> findByPrestataireIdOrderByIdDesc(Long prestataireId);
 
+    List<Intervention> findByIncident_Bien_Proprietaire_IdOrderByIdDesc(Long proprietaireId);
+
     List<Intervention> findAllByOrderByIdDesc();
 
     List<Intervention> findByIncidentIdOrderByIdDesc(Long incidentId);

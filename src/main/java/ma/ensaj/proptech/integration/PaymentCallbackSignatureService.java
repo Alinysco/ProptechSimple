@@ -24,9 +24,9 @@ public class PaymentCallbackSignatureService {
     private final byte[] secretBytes;
 
     public PaymentCallbackSignatureService(
-            @Value("${app.payment.callback-secret:dev-payment-callback-secret}") String secret) {
-        if (secret == null || secret.isBlank()) {
-            throw new IllegalArgumentException("Le secret de signature paiement ne peut pas être vide.");
+            @Value("${app.payment.callback-secret}") String secret) {
+        if (secret == null || secret.isBlank() || secret.trim().length() < 16) {
+            throw new IllegalArgumentException("Le secret de signature paiement doit contenir au moins 16 caractères.");
         }
         this.secretBytes = secret.getBytes(StandardCharsets.UTF_8);
     }

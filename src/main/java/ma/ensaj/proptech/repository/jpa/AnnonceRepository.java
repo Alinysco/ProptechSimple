@@ -14,8 +14,13 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
                                 Pageable pageable);
 
     String INCOMPATIBLE = """
-            (a.bien.actif = false or exists (select d.id from Disponibilite d where d.bien = a.bien
-             and d.bloquante = true and d.debut <= a.dateDisponibilite and (d.fin is null or d.fin >= a.dateDisponibilite)))
+            (a.bien.actif = false
+             or exists (select d.id from Disponibilite d where d.bien = a.bien
+                 and d.bloquante = true and d.debut <= a.dateDisponibilite and (d.fin is null or d.fin >= a.dateDisponibilite))
+             or exists (select v.id from VersionContrat v where v.contrat.bien = a.bien
+                 and v.contrat.statut in (ma.ensaj.proptech.entity.StatutContrat.SIGNE, ma.ensaj.proptech.entity.StatutContrat.ACTIF)
+                 and v.statut = ma.ensaj.proptech.entity.StatutVersionContrat.VALIDEE
+                 and v.dateDebut <= a.dateDisponibilite and v.dateFin >= a.dateDisponibilite))
             """;
 
     @Query("select count(a) from Annonce a where a.id=:id and a.statut=PUBLIEE and not " + INCOMPATIBLE)
@@ -27,6 +32,9 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
     @Query("select a.id from Annonce a where a.statut = PUBLIEE and " + INCOMPATIBLE + " order by a.id")
     java.util.List<Long> trouverIncompatibles(Pageable limite);
 
+    @Query("select a from Annonce a where a.bien.id = :bienId and a.statut = ma.ensaj.proptech.entity.StatutAnnonce.PUBLIEE and " + INCOMPATIBLE)
+    java.util.List<Annonce> trouverPublieesIncompatiblesPourBien(@Param("bienId") Long bienId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Annonce a where a.id = :id")
     Optional<Annonce> verrouillerPourControle(@Param("id") Long id);
@@ -36,9 +44,13 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
              and (:type is null or lower(a.bien.type) = lower(:type))
              and (:budget is null or a.loyer + a.charges <= :budget)
              and (:surface is null or a.bien.surface >= :surface)
-             and (:date is null or (a.dateDisponibilite <= :date and not exists
-                 (select d.id from Disponibilite d where d.bien = a.bien and d.bloquante = true
-                  and d.debut <= :date and (d.fin is null or d.fin >= :date))))
+             and (:date is null or (a.dateDisponibilite <= :date
+                 and not exists (select d.id from Disponibilite d where d.bien = a.bien and d.bloquante = true
+                     and d.debut <= :date and (d.fin is null or d.fin >= :date))
+                 and not exists (select v.id from VersionContrat v where v.contrat.bien = a.bien
+                     and v.contrat.statut in (ma.ensaj.proptech.entity.StatutContrat.SIGNE, ma.ensaj.proptech.entity.StatutContrat.ACTIF)
+                     and v.statut = ma.ensaj.proptech.entity.StatutVersionContrat.VALIDEE
+                     and v.dateDebut <= :date and v.dateFin >= :date)))
             """)
     Page<Annonce> catalogue(@Param("ville") String ville, @Param("type") String type,
             @Param("budget") java.math.BigDecimal budget, @Param("surface") java.math.BigDecimal surface,
@@ -64,7 +76,20 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
 
     @Query("select count(d) from Disponibilite d where d.bien.id = :bienId and d.bloquante = true "
             + "and d.debut <= :date and (d.fin is null or d.fin >= :date)")
-    long compterIndisponibilites(@Param("bienId") Long bienId, @Param("date") java.time.LocalDate date);
+    long compterPeriodesBloquantes(@Param("bienId") Long bienId, @Param("date") java.time.LocalDate date);
+
+    @Query("select count(v) from VersionContrat v where v.contrat.bien.id = :bienId "
+            + "and v.contrat.statut in (ma.ensaj.proptech.entity.StatutContrat.SIGNE, ma.ensaj.proptech.entity.StatutContrat.ACTIF) "
+            + "and v.statut = ma.ensaj.proptech.entity.StatutVersionContrat.VALIDEE "
+            + "and v.dateDebut <= :date and v.dateFin >= :date")
+    long compterContratsBloquants(@Param("bienId") Long bienId, @Param("date") java.time.LocalDate date);
+
+    default long compterIndisponibilites(Long bienId, java.time.LocalDate date) {
+        if (date == null) {
+            return 0L;
+        }
+        return compterPeriodesBloquantes(bienId, date) + compterContratsBloquants(bienId, date);
+    }
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Annonce a where a.id = :id and a.agent.id = :agentId and a.statut = :statut")

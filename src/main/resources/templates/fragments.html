@@ -98,7 +98,7 @@
             Échéances
         </a>
 
-        <a sec:authorize="hasAnyRole('LOCATAIRE','GESTIONNAIRE')"
+        <a sec:authorize="hasAnyRole('LOCATAIRE','GESTIONNAIRE','PROPRIETAIRE')"
            th:href="@{/incidents}"
            th:attr="aria-current=${pageCourante == 'incidents' ? 'page' : null}">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -116,7 +116,7 @@
             Signaler un incident
         </a>
 
-        <a sec:authorize="hasAnyRole('PRESTATAIRE','GESTIONNAIRE')"
+        <a sec:authorize="hasAnyRole('PRESTATAIRE','GESTIONNAIRE','PROPRIETAIRE')"
            th:href="@{/interventions}"
            th:attr="aria-current=${pageCourante == 'interventions' ? 'page' : null}">
             <svg viewBox="0 0 24 24" aria-hidden="true">

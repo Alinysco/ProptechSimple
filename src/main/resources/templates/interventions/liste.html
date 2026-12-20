@@ -9,7 +9,7 @@
 
     <header class="entete">
         <div>
-            <h1 th:text="${gestionnaire} ? 'Interventions' : 'Mes interventions'"></h1>
+            <h1 th:text="${gestionnaire} ? 'Interventions' : (${proprietaire} ? 'Interventions sur mes biens' : 'Mes interventions')"></h1>
             <p class="entete-sous-titre">Suivez l'avancement des travaux, les coûts et les comptes rendus d'intervention.</p>
         </div>
     </header>

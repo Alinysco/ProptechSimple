@@ -29,20 +29,26 @@ public class InterventionController {
     private final InterventionService interventionService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('PRESTATAIRE','GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('PRESTATAIRE','GESTIONNAIRE','PROPRIETAIRE')")
     public String liste(Principal principal, Authentication auth, Model model) {
-        boolean gestionnaire = estGestionnaire(auth);
-        model.addAttribute("interventions", gestionnaire
-            ? interventionService.toutes(principal.getName())
-            : interventionService.mesInterventions(principal.getName()));
+        boolean gestionnaire = aRole(auth, "ROLE_GESTIONNAIRE");
+        boolean proprietaire = aRole(auth, "ROLE_PROPRIETAIRE");
+        if (gestionnaire) {
+            model.addAttribute("interventions", interventionService.toutes(principal.getName()));
+        } else if (proprietaire) {
+            model.addAttribute("interventions", interventionService.interventionsProprietaire(principal.getName()));
+        } else {
+            model.addAttribute("interventions", interventionService.mesInterventions(principal.getName()));
+        }
         model.addAttribute("gestionnaire", gestionnaire);
+        model.addAttribute("proprietaire", proprietaire);
         return "interventions/liste";
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('PRESTATAIRE','GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('PRESTATAIRE','GESTIONNAIRE','PROPRIETAIRE')")
     public String detail(@PathVariable Long id, Principal principal, Authentication auth, Model model) {
-        boolean gestionnaire = estGestionnaire(auth);
+        boolean gestionnaire = aRole(auth, "ROLE_GESTIONNAIRE");
         model.addAttribute("intervention", interventionService.detail(id, principal.getName()));
         model.addAttribute("historiqueRapports", interventionService.historiqueRapports(id, principal.getName()));
         model.addAttribute("gestionnaire", gestionnaire);
@@ -120,9 +126,9 @@ public class InterventionController {
         return "redirect:/interventions/" + id;
     }
 
-    private boolean estGestionnaire(Authentication auth) {
+    private boolean aRole(Authentication auth, String role) {
         for (GrantedAuthority authority : auth.getAuthorities()) {
-            if ("ROLE_GESTIONNAIRE".equals(authority.getAuthority())) {
+            if (role.equals(authority.getAuthority())) {
                 return true;
             }
         }

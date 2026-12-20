@@ -25,8 +25,10 @@ import ma.ensaj.proptech.config.SecurityConfig;
 import ma.ensaj.proptech.controller.mvc.AuthMvcController;
 import ma.ensaj.proptech.controller.mvc.ContratMvcController;
 import ma.ensaj.proptech.controller.mvc.EcheanceMvcController;
+import ma.ensaj.proptech.controller.mvc.IncidentController;
 import ma.ensaj.proptech.controller.mvc.MvcModelAdvice;
 import ma.ensaj.proptech.controller.mvc.ReportingController;
+import ma.ensaj.proptech.dto.response.IncidentResponse;
 import ma.ensaj.proptech.dto.response.IndicateursResponse;
 import ma.ensaj.proptech.entity.Role;
 import ma.ensaj.proptech.entity.Utilisateur;
@@ -35,6 +37,8 @@ import ma.ensaj.proptech.security.CustomOidcUserService;
 import ma.ensaj.proptech.security.CustomUserDetailsService;
 import ma.ensaj.proptech.security.UtilisateurCourant;
 import ma.ensaj.proptech.service.ContratService;
+import ma.ensaj.proptech.service.IncidentService;
+import ma.ensaj.proptech.service.InterventionService;
 import ma.ensaj.proptech.service.PaiementService;
 import ma.ensaj.proptech.service.ReportingService;
 import ma.ensaj.proptech.service.UtilisateurService;
@@ -44,7 +48,8 @@ import ma.ensaj.proptech.service.UtilisateurService;
     AuthMvcController.class,
     ContratMvcController.class,
     EcheanceMvcController.class,
-    ReportingController.class
+    ReportingController.class,
+    IncidentController.class
 })
 @Import({
     SecurityConfig.class,
@@ -68,6 +73,12 @@ class MvcViewsTest {
 
     @MockitoBean
     private ReportingService reportingService;
+
+    @MockitoBean
+    private IncidentService incidentService;
+
+    @MockitoBean
+    private InterventionService interventionService;
 
     @MockitoBean
     private UtilisateurCourant utilisateurCourant;
@@ -123,5 +134,32 @@ class MvcViewsTest {
         mockMvc.perform(get("/reporting").with(user("gest@test.ma").roles("GESTIONNAIRE")))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("Reporting")));
+    }
+
+    @Test
+    void detailIncidentAfficheBienTypePourProprietaireEtRefuseRoleNonAutorise() throws Exception {
+        IncidentResponse inc = new IncidentResponse(
+            12L, "Fuite lavabo", "PLOMBERIE", "URGENTE", "OUVERT",
+            java.time.LocalDateTime.now(), 10L, "BIEN-10", "loc@test.ma", "APPARTEMENT"
+        );
+        when(incidentService.detail(12L, "prop@test.ma")).thenReturn(inc);
+        when(interventionService.parIncident(12L, "prop@test.ma")).thenReturn(List.of());
+
+        Role propRole = new Role();
+        propRole.setNom("PROPRIETAIRE");
+        Utilisateur prop = new Utilisateur();
+        prop.setId(2L);
+        prop.setEmail("prop@test.ma");
+        prop.setActif(true);
+        prop.setRole(propRole);
+        when(utilisateurCourant.get()).thenReturn(prop);
+
+        mockMvc.perform(get("/incidents/12").with(user("prop@test.ma").roles("PROPRIETAIRE")))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("APPARTEMENT")))
+            .andExpect(content().string(containsString("Interventions associées")));
+
+        mockMvc.perform(get("/incidents/12").with(user("candidat@test.ma").roles("CANDIDAT")))
+            .andExpect(status().isForbidden());
     }
 }

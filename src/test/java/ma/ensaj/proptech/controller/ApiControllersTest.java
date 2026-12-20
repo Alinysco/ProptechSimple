@@ -14,11 +14,14 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import ma.ensaj.proptech.controller.api.AuthController;
 import ma.ensaj.proptech.controller.api.ContratApiController;
 import ma.ensaj.proptech.controller.api.PaymentCallbackController;
+import ma.ensaj.proptech.dto.request.LoginRequest;
 import ma.ensaj.proptech.dto.request.PaymentCallbackRequest;
 import ma.ensaj.proptech.dto.response.ContratResponse;
 import ma.ensaj.proptech.dto.response.PaymentCallbackResponse;
@@ -28,6 +31,7 @@ import ma.ensaj.proptech.exception.BusinessException;
 import ma.ensaj.proptech.exception.GlobalApiExceptionHandler;
 import ma.ensaj.proptech.exception.ResourceNotFoundException;
 import ma.ensaj.proptech.integration.PaymentCallbackSignatureService;
+import ma.ensaj.proptech.service.AuthService;
 import ma.ensaj.proptech.service.ContratService;
 import ma.ensaj.proptech.service.PaiementService;
 import tools.jackson.databind.ObjectMapper;
@@ -37,6 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ApiControllersTest {
 
     private MockMvc mockMvc;
+    private AuthService authService;
     private PaiementService paiementService;
     private ContratService contratService;
     private PaymentCallbackSignatureService signatureService;
@@ -44,12 +49,14 @@ class ApiControllersTest {
 
     @BeforeEach
     void setUp() {
+        authService = mock(AuthService.class);
         paiementService = mock(PaiementService.class);
         contratService = mock(ContratService.class);
-        signatureService = new PaymentCallbackSignatureService("secret-api-test");
+        signatureService = new PaymentCallbackSignatureService("secret-api-test-proptech");
         objectMapper = JsonMapper.builder().build();
 
         mockMvc = MockMvcBuilders.standaloneSetup(
+                new AuthController(authService),
                 new PaymentCallbackController(signatureService, paiementService),
                 new ContratApiController(contratService, paiementService)
             )
@@ -106,5 +113,17 @@ class ApiControllersTest {
         mockMvc.perform(post("/api/contrats/1/signer"))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    void loginAvecMauvaisMotDePasseRetourne401() throws Exception {
+        when(authService.login(any(LoginRequest.class)))
+            .thenThrow(new BadCredentialsException("Bad credentials"));
+
+        mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"gestionnaire@test.ma\",\"password\":\"mauvais\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.status").value(401));
     }
 }

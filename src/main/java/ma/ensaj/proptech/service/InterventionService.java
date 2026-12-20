@@ -83,13 +83,25 @@ public class InterventionService {
         return toResponses(interventionRepository.findByPrestataireIdOrderByIdDesc(prestataire.getId()));
     }
 
+    public List<InterventionResponse> interventionsProprietaire(String email) {
+        Utilisateur proprietaire = utilisateurCourant.exigerRolePourEmail(email, "PROPRIETAIRE");
+        return toResponses(interventionRepository.findByIncident_Bien_Proprietaire_IdOrderByIdDesc(proprietaire.getId()));
+    }
+
     public List<InterventionResponse> toutes(String email) {
         utilisateurCourant.exigerRolePourEmail(email, "GESTIONNAIRE");
         return toResponses(interventionRepository.findAllByOrderByIdDesc());
     }
 
     public List<InterventionResponse> parIncident(Long incidentId, String email) {
-        utilisateurCourant.exigerRolePourEmail(email, "GESTIONNAIRE");
+        Utilisateur utilisateur = utilisateurCourant.exigerRolePourEmail(email, "GESTIONNAIRE", "PROPRIETAIRE");
+        if (utilisateurCourant.aRole(utilisateur, "PROPRIETAIRE")) {
+            Incident incident = incidentRepository.findById(incidentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Incident introuvable."));
+            if (!incident.getBien().getProprietaire().getId().equals(utilisateur.getId())) {
+                throw new AccessDeniedException("Accès refusé.");
+            }
+        }
         return toResponses(interventionRepository.findByIncidentIdOrderByIdDesc(incidentId));
     }
 
@@ -330,6 +342,8 @@ public class InterventionService {
 
     private void verifierLecture(Intervention intervention, Utilisateur utilisateur) {
         boolean autorise = utilisateurCourant.aRole(utilisateur, "GESTIONNAIRE")
+            || (utilisateurCourant.aRole(utilisateur, "PROPRIETAIRE")
+                && intervention.getIncident().getBien().getProprietaire().getId().equals(utilisateur.getId()))
             || (utilisateurCourant.aRole(utilisateur, "PRESTATAIRE")
                 && intervention.getPrestataire().getId().equals(utilisateur.getId()));
         if (!autorise) {

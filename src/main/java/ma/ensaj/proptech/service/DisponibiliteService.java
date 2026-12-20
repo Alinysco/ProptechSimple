@@ -1,6 +1,7 @@
 package ma.ensaj.proptech.service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,12 +13,18 @@ import ma.ensaj.proptech.dto.request.DisponibiliteCreateRequest;
 import ma.ensaj.proptech.dto.request.DisponibiliteUpdateRequest;
 import ma.ensaj.proptech.dto.response.DisponibiliteResponse;
 import ma.ensaj.proptech.dto.response.VerificationDisponibiliteResponse;
+import ma.ensaj.proptech.entity.Annonce;
 import ma.ensaj.proptech.entity.Bien;
 import ma.ensaj.proptech.entity.Disponibilite;
+import ma.ensaj.proptech.entity.StatutAnnonce;
+import ma.ensaj.proptech.entity.StatutContrat;
+import ma.ensaj.proptech.entity.StatutVersionContrat;
 import ma.ensaj.proptech.exception.BusinessException;
 import ma.ensaj.proptech.exception.ResourceNotFoundException;
+import ma.ensaj.proptech.repository.jpa.AnnonceRepository;
 import ma.ensaj.proptech.repository.jpa.BienRepository;
 import ma.ensaj.proptech.repository.jpa.DisponibiliteRepository;
+import ma.ensaj.proptech.repository.jpa.VersionContratRepository;
 import ma.ensaj.proptech.security.UtilisateurCourant;
 
 @Service
@@ -25,8 +32,14 @@ import ma.ensaj.proptech.security.UtilisateurCourant;
 @Transactional(readOnly = true)
 public class DisponibiliteService {
 
+    private static final List<StatutContrat> STATUTS_CONTRATS_BLOQUANTS = List.of(
+        StatutContrat.SIGNE, StatutContrat.ACTIF
+    );
+
     private final DisponibiliteRepository disponibiliteRepository;
     private final BienRepository bienRepository;
+    private final VersionContratRepository versionContratRepository;
+    private final AnnonceRepository annonceRepository;
     private final UtilisateurCourant utilisateurCourant;
 
     @Transactional
@@ -42,7 +55,11 @@ public class DisponibiliteService {
         disponibilite.setMotif(request.motif());
         disponibilite.setBloquante(request.bloquante());
 
-        return toResponse(disponibiliteRepository.save(disponibilite));
+        Disponibilite saved = disponibiliteRepository.saveAndFlush(disponibilite);
+        if (saved.isBloquante()) {
+            desactiverAnnoncesIncompatibles(bienId);
+        }
+        return toResponse(saved);
     }
 
     public DisponibiliteResponse findById(Long bienId, Long id) {
@@ -68,6 +85,10 @@ public class DisponibiliteService {
         disponibilite.setFin(request.fin());
         disponibilite.setMotif(request.motif());
         disponibilite.setBloquante(request.bloquante());
+        disponibiliteRepository.flush();
+        if (disponibilite.isBloquante()) {
+            desactiverAnnoncesIncompatibles(bienId);
+        }
         return toResponse(disponibilite);
     }
 
@@ -89,7 +110,17 @@ public class DisponibiliteService {
         if (!bien.isActif()) {
             return false;
         }
-        return disponibiliteRepository.countChevauchementsBloquants(bien.getId(), debut, fin) == 0;
+        boolean aucuneIndisponibilite = disponibiliteRepository.countChevauchementsBloquants(bien.getId(), debut, fin) == 0;
+        boolean aucunContratBloquant = versionContratRepository.countChevauchementsActifs(
+            bien.getId(), debut, fin, STATUTS_CONTRATS_BLOQUANTS, StatutVersionContrat.VALIDEE
+        ) == 0;
+        return aucuneIndisponibilite && aucunContratBloquant;
+    }
+
+    private void desactiverAnnoncesIncompatibles(Long bienId) {
+        for (Annonce annonce : annonceRepository.trouverPublieesIncompatiblesPourBien(bienId)) {
+            annonce.setStatut(StatutAnnonce.DESACTIVEE);
+        }
     }
 
     private DisponibiliteResponse toResponse(Disponibilite d) {

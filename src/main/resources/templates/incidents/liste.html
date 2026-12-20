@@ -10,8 +10,8 @@
 
     <header class="entete">
         <div>
-            <h1 th:text="${gestionnaire} ? 'Incidents' : 'Mes demandes'"></h1>
-            <p class="entete-sous-titre" th:text="${gestionnaire} ? 'Gérez et suivez les incidents signalés sur le parc immobilier.' : 'Suivez vos demandes de maintenance et leur avancement.'"></p>
+            <h1 th:text="${gestionnaire} ? 'Incidents' : (${proprietaire} ? 'Incidents de mes biens' : 'Mes demandes')"></h1>
+            <p class="entete-sous-titre" th:text="${gestionnaire} ? 'Gérez et suivez les incidents signalés sur le parc immobilier.' : (${proprietaire} ? 'Consultez les incidents signalés sur vos biens.' : 'Suivez vos demandes de maintenance et leur avancement.')"></p>
         </div>
         <a sec:authorize="hasRole('LOCATAIRE')" th:href="@{/incidents/nouveau}" class="action-signature">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
