@@ -1,5 +1,9 @@
 package ma.ensaj.proptech.controller.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -24,22 +28,27 @@ import ma.ensaj.proptech.service.AffectationAgentBienService;
 @RestController
 @RequestMapping("/api/affectations")
 @RequiredArgsConstructor
+@Tag(name = "Affectations", description = "Association des agents aux biens ; toutes les opérations de cette API sont réservées au gestionnaire.")
 public class AffectationAgentBienApiController {
 
     private final AffectationAgentBienService affectationService;
 
     @PostMapping
+    @Operation(summary = "Affecter un agent à un bien", description = "Gestionnaire uniquement.")
     public ResponseEntity<AffectationAgentBienResponse> affecter(@Valid @RequestBody AffectationAgentBienRequest request) {
         return ResponseEntity.ok(affectationService.affecter(request));
     }
 
     @DeleteMapping("/{bienId}/{agentId}")
+    @Operation(summary = "Désaffecter un agent d'un bien", description = "Gestionnaire uniquement.")
+    @ApiResponse(responseCode = "204", description = "Affectation désactivée.")
     public ResponseEntity<Void> desaffecter(@PathVariable @Min(1) Long bienId, @PathVariable @Min(1) Long agentId) {
         affectationService.desaffecter(bienId, agentId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/bien/{bienId}")
+    @Operation(summary = "Lister les affectations actives d'un bien")
     public ResponseEntity<Page<AffectationAgentBienResponse>> findByBien(
             @PathVariable @Min(1) Long bienId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -48,6 +57,7 @@ public class AffectationAgentBienApiController {
     }
 
     @GetMapping("/agent/{agentId}")
+    @Operation(summary = "Lister les affectations actives d'un agent")
     public ResponseEntity<Page<AffectationAgentBienResponse>> findByAgent(
             @PathVariable @Min(1) Long agentId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -56,6 +66,7 @@ public class AffectationAgentBienApiController {
     }
 
     @GetMapping("/bien/{bienId}/historique")
+    @Operation(summary = "Consulter l'historique des affectations d'un bien")
     public ResponseEntity<Page<AffectationAgentBienResponse>> findHistoriqueByBien(
             @PathVariable @Min(1) Long bienId,
             @RequestParam(defaultValue = "0") @Min(0) int page,

@@ -51,7 +51,7 @@ Le fichier `bin/src/main/resources/application.properties` contenant `spring.dat
 
 Les outils/technologies suivants ne sont **pas présents dans `pom.xml`** et n'ont **pas été ajoutés** afin de respecter la consigne (*« n'ajoutez pas une technologie qui n'est pas déjà dans le projet, mentionner le seulement »*) :
 
-1. **Documentation OpenAPI / Swagger UI (`springdoc-openapi`)** : absente du projet simplifié ; à mentionner comme amélioration future si exigée par l'encadrant.
+1. **Documentation OpenAPI / Swagger UI (`springdoc-openapi`) — point désormais résolu :** absente lors de cet audit initial, puis ajoutée à la demande de l'équipe. Voir [OPENAPI.md](OPENAPI.md) et `OpenApiDocumentationTest`. La restriction initiale d'ajout de dépendances a été levée pour cette fonctionnalité.
 2. **Analyse statique Maven (Checkstyle / SpotBugs)** : présente dans l'ancien dépôt d'origine `PropTech`, absente dans `PropTech33`.
 3. **Testcontainers** : les tests d'intégration réels s'exécutent actuellement contre les conteneurs Docker Compose (`oracle`, `mongodb`, `mailpit`).
 4. **Dockerfile applicatif** : `docker-compose.yml` conteneurise les dépendances (`oracle`, `mongodb`, `mailpit`), mais Spring Boot est lancé depuis Eclipse / Maven selon la préférence de l'équipe.

@@ -2,6 +2,10 @@ package ma.ensaj.proptech.controller.api;
 
 import java.net.URI;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -28,22 +32,27 @@ import ma.ensaj.proptech.service.BienService;
 @RestController
 @RequestMapping("/api/biens")
 @RequiredArgsConstructor
+@Tag(name = "Biens", description = "Patrimoine immobilier. Écriture réservée au gestionnaire ; lecture selon les droits sur le bien.")
 public class BienApiController {
 
     private final BienService bienService;
 
     @PostMapping
+    @Operation(summary = "Créer un bien", description = "Gestionnaire uniquement.")
+    @ApiResponse(responseCode = "201", description = "Bien créé ; URI dans l'en-tête Location.")
     public ResponseEntity<BienResponse> create(@Valid @RequestBody BienCreateRequest request) {
         BienResponse response = bienService.create(request);
         return ResponseEntity.created(URI.create("/api/biens/" + response.id())).body(response);
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consulter un bien autorisé")
     public ResponseEntity<BienResponse> findById(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(bienService.findById(id));
     }
 
     @GetMapping
+    @Operation(summary = "Lister les biens actifs", description = "Gestionnaire uniquement. Pagination à partir de page=0.")
     public ResponseEntity<Page<BienResponse>> findAll(
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int taille) {
@@ -51,6 +60,7 @@ public class BienApiController {
     }
 
     @GetMapping("/proprietaire/{id}")
+    @Operation(summary = "Lister les biens actifs d'un propriétaire", description = "Gestionnaire ou propriétaire concerné.")
     public ResponseEntity<Page<BienResponse>> findByProprietaire(
             @PathVariable @Min(1) Long id,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -61,6 +71,7 @@ public class BienApiController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Modifier les caractéristiques d'un bien", description = "Gestionnaire uniquement ; un bien archivé n'est pas modifiable.")
     public ResponseEntity<BienResponse> update(
             @PathVariable @Min(1) Long id, @Valid @RequestBody BienUpdateRequest request) {
         return ResponseEntity.ok(bienService.update(id, request));
@@ -68,6 +79,8 @@ public class BienApiController {
 
     // DELETE archive logiquement le bien (actif = false) sans suppression physique.
     @DeleteMapping("/{id}")
+    @Operation(summary = "Archiver un bien", description = "Gestionnaire uniquement. Archivage logique, sans suppression des données ; refus si des opérations actives le bloquent.")
+    @ApiResponse(responseCode = "204", description = "Bien archivé.")
     public ResponseEntity<Void> archiver(@PathVariable @Min(1) Long id) {
         bienService.archiver(id);
         return ResponseEntity.noContent().build();

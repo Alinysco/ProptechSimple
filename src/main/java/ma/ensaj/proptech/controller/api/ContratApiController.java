@@ -3,6 +3,10 @@ package ma.ensaj.proptech.controller.api;
 import java.net.URI;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -34,12 +38,14 @@ import ma.ensaj.proptech.service.PaiementService;
 @RestController
 @RequestMapping("/api/contrats")
 @RequiredArgsConstructor
+@Tag(name = "Contrats", description = "Lecture par le gestionnaire ou les parties autorisées. Modifications réservées au gestionnaire ; versions et audit conservés.")
 public class ContratApiController {
 
     private final ContratService contratService;
     private final PaiementService paiementService;
 
     @GetMapping
+    @Operation(summary = "Lister les contrats autorisés", description = "Filtres facultatifs par statut et bien ; pagination à partir de page=0.")
     public ResponseEntity<Page<ContratResponse>> lister(
             @RequestParam(required = false) StatutContrat statut,
             @RequestParam(required = false) @Min(1) Long bienId,
@@ -51,26 +57,32 @@ public class ContratApiController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consulter un contrat")
     public ResponseEntity<ContratResponse> trouverParId(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(contratService.trouverParId(id));
     }
 
     @GetMapping("/{id}/versions")
+    @Operation(summary = "Consulter les versions d'un contrat")
     public ResponseEntity<List<VersionContratResponse>> listerVersions(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(contratService.listerVersions(id));
     }
 
     @GetMapping("/{id}/audit")
+    @Operation(summary = "Consulter le journal d'audit d'un contrat")
     public ResponseEntity<List<JournalAuditResponse>> listerAudit(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(contratService.listerAudit(id));
     }
 
     @GetMapping("/{id}/echeances")
+    @Operation(summary = "Consulter les échéances d'un contrat")
     public ResponseEntity<List<EcheanceResponse>> listerEcheances(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(paiementService.listerParContrat(id));
     }
 
     @PostMapping
+    @Operation(summary = "Préparer un contrat en brouillon")
+    @ApiResponse(responseCode = "201", description = "Contrat créé ; URI dans l'en-tête Location.")
     public ResponseEntity<ContratResponse> creer(@Valid @RequestBody ContratCreateRequest request) {
         ContratResponse response = contratService.creer(request);
         URI location = URI.create("/api/contrats/" + response.id());
@@ -78,21 +90,25 @@ public class ContratApiController {
     }
 
     @PostMapping("/{id}/valider")
+    @Operation(summary = "Valider un contrat en brouillon")
     public ResponseEntity<ContratResponse> valider(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(contratService.valider(id));
     }
 
     @PostMapping("/{id}/signer")
+    @Operation(summary = "Marquer un contrat validé comme signé", description = "Réserve la période après contrôle des chevauchements sous verrou Oracle. Aucun service externe de signature électronique n'est appelé.")
     public ResponseEntity<ContratResponse> signer(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(contratService.signer(id));
     }
 
     @PostMapping("/{id}/otp")
+    @Operation(summary = "Demander un OTP d'activation", description = "Contrat signé requis. Le code est envoyé par e-mail et lié au gestionnaire et à la version du contrat. Renvois limités.")
     public ResponseEntity<OtpResponse> demanderOtpActivation(@PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(contratService.demanderOtpActivation(id));
     }
 
     @PostMapping("/{id}/activer")
+    @Operation(summary = "Activer un contrat avec un OTP", description = "Vérifie et consomme le challenge OTP, contrôle les chevauchements et génère les échéances dans la transaction d'activation.")
     public ResponseEntity<ContratResponse> activer(
             @PathVariable @Min(1) Long id,
             @Valid @RequestBody OtpVerificationRequest otpRequest) {
@@ -101,6 +117,7 @@ public class ContratApiController {
     }
 
     @PostMapping("/{id}/avenants")
+    @Operation(summary = "Créer un avenant versionné", description = "Motif obligatoire ; les versions précédentes sont conservées.")
     public ResponseEntity<ContratResponse> creerAvenant(
             @PathVariable @Min(1) Long id,
             @Valid @RequestBody ContratAvenantRequest request) {
@@ -109,6 +126,7 @@ public class ContratApiController {
     }
 
     @PostMapping("/{id}/annuler")
+    @Operation(summary = "Annuler un contrat avant activation")
     public ResponseEntity<ContratResponse> annuler(
             @PathVariable @Min(1) Long id,
             @RequestParam(required = false) String motif) {
@@ -117,6 +135,7 @@ public class ContratApiController {
     }
 
     @PostMapping("/{id}/terminer")
+    @Operation(summary = "Marquer un contrat actif comme terminé")
     public ResponseEntity<ContratResponse> terminer(
             @PathVariable @Min(1) Long id,
             @RequestParam(required = false) String motif) {
@@ -125,6 +144,7 @@ public class ContratApiController {
     }
 
     @PostMapping("/{id}/resilier")
+    @Operation(summary = "Résilier un contrat actif")
     public ResponseEntity<ContratResponse> resilier(
             @PathVariable @Min(1) Long id,
             @RequestParam(required = false) String motif) {

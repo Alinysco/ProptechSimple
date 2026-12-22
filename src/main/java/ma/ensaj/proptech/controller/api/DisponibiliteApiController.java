@@ -2,6 +2,9 @@ package ma.ensaj.proptech.controller.api;
 
 import java.net.URI;
 import java.time.LocalDate;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
@@ -21,11 +24,14 @@ import ma.ensaj.proptech.dto.response.VerificationDisponibiliteResponse;
 @RestController
 @RequestMapping("/api/biens/{bienId}/disponibilites")
 @RequiredArgsConstructor
+@Tag(name = "Disponibilités", description = "Périodes d'indisponibilité d'un bien. Écriture par le gestionnaire ; consultation selon les droits sur le bien.")
 public class DisponibiliteApiController {
 
     private final DisponibiliteService disponibiliteService;
 
     @PostMapping
+    @Operation(summary = "Créer une période d'indisponibilité")
+    @ApiResponse(responseCode = "201", description = "Période créée ; URI dans l'en-tête Location.")
     public ResponseEntity<DisponibiliteResponse> create(
             @PathVariable @Min(1) Long bienId,
             @Valid @RequestBody DisponibiliteCreateRequest request) {
@@ -35,12 +41,14 @@ public class DisponibiliteApiController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consulter une période")
     public ResponseEntity<DisponibiliteResponse> findById(
             @PathVariable @Min(1) Long bienId, @PathVariable @Min(1) Long id) {
         return ResponseEntity.ok(disponibiliteService.findById(bienId, id));
     }
 
     @GetMapping
+    @Operation(summary = "Lister les périodes d'un bien")
     public ResponseEntity<Page<DisponibiliteResponse>> findByBien(
             @PathVariable @Min(1) Long bienId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -50,6 +58,7 @@ public class DisponibiliteApiController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Modifier une période")
     public ResponseEntity<DisponibiliteResponse> update(
             @PathVariable @Min(1) Long bienId, @PathVariable @Min(1) Long id,
             @Valid @RequestBody DisponibiliteUpdateRequest request) {
@@ -57,6 +66,8 @@ public class DisponibiliteApiController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Supprimer une période")
+    @ApiResponse(responseCode = "204", description = "Période supprimée.")
     public ResponseEntity<Void> delete(
             @PathVariable @Min(1) Long bienId, @PathVariable @Min(1) Long id) {
         disponibiliteService.delete(bienId, id);
@@ -64,6 +75,7 @@ public class DisponibiliteApiController {
     }
 
     @GetMapping("/verification")
+    @Operation(summary = "Vérifier la disponibilité d'un bien", description = "Dates au format YYYY-MM-DD ; fin facultative.")
     public ResponseEntity<VerificationDisponibiliteResponse> verifierDisponibilite(
             @PathVariable @Min(1) Long bienId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,

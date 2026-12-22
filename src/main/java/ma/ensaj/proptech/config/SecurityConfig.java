@@ -74,6 +74,7 @@ public class SecurityConfig {
             .userDetailsService(userDetailsService)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/", "/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/oauth2/**", "/login/**", "/register", "/error", "/access-denied").permitAll()
                 .anyRequest().authenticated()

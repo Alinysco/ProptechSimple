@@ -46,7 +46,10 @@ src/main/java/ma/ensaj/proptech/
 5. Accès :
    - Application : `http://localhost:8080`
    - Mailpit (lecture des OTP) : `http://localhost:8025`
-   - Health check : `http://localhost:8080/actuator/health`
+    - Health check : `http://localhost:8080/actuator/health`
+    - Swagger UI : `http://localhost:8080/swagger-ui.html`
+    - OpenAPI JSON : `http://localhost:8080/v3/api-docs`
+    - OpenAPI YAML : `http://localhost:8080/v3/api-docs.yaml`
 
 ---
 
@@ -65,6 +68,7 @@ src/main/java/ma/ensaj/proptech/
 
 ## Documentation complète (`docs/`)
 
+- [Guide OpenAPI / Swagger UI (connexion JWT, fichiers, callback et tests)](docs/OPENAPI.md)
 - [Rapport d'audit et corrections](docs/RAPPORT_AUDIT.md)
 - [Matrice de conformité (sujet original du professeur)](docs/MATRICE_CONFORMITE.md)
 - [Guide de soutenance pour les 4 membres](docs/GUIDE_SOUTENANCE_4_MEMBRES.md)
