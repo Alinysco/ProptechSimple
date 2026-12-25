@@ -23,6 +23,17 @@
 
     <section class="card">
         <form th:action="@{/contrats}" th:object="${form}" method="post">
+            <div class="field">
+                <label for="candidatureId">Candidature acceptée (optionnel)</label>
+                <select id="candidatureId" th:field="*{candidatureId}">
+                    <option value="">-- Aucune candidature liée (saisie manuelle) --</option>
+                    <option th:each="c : ${candidaturesAcceptees}" th:value="${c.id()}"
+                            th:attr="data-bien-id=${c.bienId()},data-candidat-id=${c.candidatId()},data-loyer=${c.loyerAnnonce()},data-charges=${c.chargesAnnonce()}"
+                            th:text="${'Dossier #' + c.id() + ' · ' + c.bienReference() + ' · ' + c.candidatEmail()}"></option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('candidatureId')}" th:errors="*{candidatureId}"></span>
+            </div>
+
             <div class="form-row-2">
                 <div class="field">
                     <label for="reference">Référence unique *</label>
@@ -50,10 +61,11 @@
                 </div>
 
                 <div class="field">
-                    <label for="locataireId">Locataire actif *</label>
+                    <label for="locataireId">Locataire / Candidat accepté *</label>
                     <select id="locataireId" th:field="*{locataireId}" required>
                         <option value="">-- Sélectionner un locataire --</option>
-                        <option th:each="l : ${locataires}" th:value="${l.id()}" th:text="${l.email()}"></option>
+                        <option th:each="l : ${locataires}" th:value="${l.id()}"
+                                th:text="${l.role() == 'CANDIDAT' ? l.email() + ' (Candidat accepté)' : l.email()}"></option>
                     </select>
                     <span class="field-error" th:if="${#fields.hasErrors('locataireId')}" th:errors="*{locataireId}"></span>
                 </div>
@@ -101,5 +113,36 @@
         </form>
     </section>
 </main>
+<script>
+    (function () {
+        var selectCandidature = document.getElementById('candidatureId');
+        if (!selectCandidature) {
+            return;
+        }
+        selectCandidature.addEventListener('change', function () {
+            var opt = selectCandidature.options[selectCandidature.selectedIndex];
+            if (!opt || !opt.value) {
+                return;
+            }
+            var bienId = opt.getAttribute('data-bien-id');
+            var candidatId = opt.getAttribute('data-candidat-id');
+            var loyer = opt.getAttribute('data-loyer');
+            var charges = opt.getAttribute('data-charges');
+
+            if (bienId) {
+                document.getElementById('bienId').value = bienId;
+            }
+            if (candidatId) {
+                document.getElementById('locataireId').value = candidatId;
+            }
+            if (loyer !== null && loyer !== '') {
+                document.getElementById('loyer').value = loyer;
+            }
+            if (charges !== null && charges !== '') {
+                document.getElementById('charges').value = charges;
+            }
+        });
+    })();
+</script>
 </body>
 </html>

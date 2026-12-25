@@ -162,4 +162,35 @@ class MvcViewsTest {
         mockMvc.perform(get("/incidents/12").with(user("candidat@test.ma").roles("CANDIDAT")))
             .andExpect(status().isForbidden());
     }
+
+    @Test
+    void formulaireNouveauContratAfficheCandidaturesAccepteesEtCandidatAccepte() throws Exception {
+        Role role = new Role();
+        role.setNom("GESTIONNAIRE");
+        Utilisateur gest = new Utilisateur();
+        gest.setId(1L);
+        gest.setEmail("gest@test.ma");
+        gest.setActif(true);
+        gest.setRole(role);
+
+        when(utilisateurCourant.get()).thenReturn(gest);
+        when(contratService.listerCandidaturesAcceptees()).thenReturn(List.of(
+            new ContratService.CandidatureOption(
+                8L, 10L, "BIEN-10", 5L, "cand@test.ma", "Studio centre",
+                new BigDecimal("3500.00"), new BigDecimal("300.00"), LocalDate.of(2026, 5, 1)
+            )
+        ));
+        when(contratService.listerBiensActifs()).thenReturn(List.of(
+            new ContratService.BienOption(10L, "BIEN-10", "El Jadida", "12 rue Mohammed V")
+        ));
+        when(contratService.listerLocatairesActifs()).thenReturn(List.of(
+            new ContratService.LocataireOption(5L, "cand@test.ma", "CANDIDAT")
+        ));
+
+        mockMvc.perform(get("/contrats/nouveau").with(user("gest@test.ma").roles("GESTIONNAIRE")))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("id=\"candidatureId\"")))
+            .andExpect(content().string(containsString("Dossier #8")))
+            .andExpect(content().string(containsString("cand@test.ma (Candidat accepté)")));
+    }
 }

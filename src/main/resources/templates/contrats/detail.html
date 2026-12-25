@@ -63,6 +63,10 @@
                         <dt>Date d'effet</dt>
                         <dd th:text="${#temporals.format(contrat.versionCourante().dateEffet(), 'dd/MM/yyyy')}"></dd>
                     </div>
+                    <div th:if="${contrat.candidatureId() != null}">
+                        <dt>Dossier de candidature</dt>
+                        <dd th:text="${'Dossier #' + contrat.candidatureId()}"></dd>
+                    </div>
                 </dl>
             </section>
 

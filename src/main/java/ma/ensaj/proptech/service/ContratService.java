@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,6 +33,7 @@ import ma.ensaj.proptech.entity.Contrat;
 import ma.ensaj.proptech.entity.Echeance;
 import ma.ensaj.proptech.entity.JournalAudit;
 import ma.ensaj.proptech.entity.OutboxEvent;
+import ma.ensaj.proptech.entity.Role;
 import ma.ensaj.proptech.entity.StatutAnnonce;
 import ma.ensaj.proptech.entity.StatutCandidature;
 import ma.ensaj.proptech.entity.StatutContrat;
@@ -49,6 +51,7 @@ import ma.ensaj.proptech.repository.jpa.ContratRepository;
 import ma.ensaj.proptech.repository.jpa.EcheanceRepository;
 import ma.ensaj.proptech.repository.jpa.JournalAuditRepository;
 import ma.ensaj.proptech.repository.jpa.PaiementRepository;
+import ma.ensaj.proptech.repository.jpa.RoleRepository;
 import ma.ensaj.proptech.repository.jpa.UtilisateurRepository;
 import ma.ensaj.proptech.repository.jpa.VersionContratRepository;
 import ma.ensaj.proptech.security.UtilisateurCourant;
@@ -75,12 +78,24 @@ public class ContratService {
     private final CandidatureRepository candidatureRepository;
     private final AnnonceRepository annonceRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final RoleRepository roleRepository;
     private final OtpService otpService;
     private final UtilisateurCourant utilisateurCourant;
     private final OutboxService outboxService;
 
     public record BienOption(Long id, String reference, String ville, String adresse) {}
-    public record LocataireOption(Long id, String email) {}
+    public record LocataireOption(Long id, String email, String role) {}
+    public record CandidatureOption(
+        Long id,
+        Long bienId,
+        String bienReference,
+        Long candidatId,
+        String candidatEmail,
+        String titreAnnonce,
+        BigDecimal loyerAnnonce,
+        BigDecimal chargesAnnonce,
+        LocalDate dateDisponibilite
+    ) {}
 
     public List<BienOption> listerBiensActifs() {
         utilisateurCourant.verifierGestionnaire();
@@ -94,8 +109,39 @@ public class ContratService {
     public List<LocataireOption> listerLocatairesActifs() {
         utilisateurCourant.verifierGestionnaire();
         List<LocataireOption> options = new ArrayList<>();
+        Set<Long> idsAjoutes = new HashSet<>();
         for (Utilisateur u : utilisateurRepository.findByRole_NomAndActifTrueOrderByEmailAsc("LOCATAIRE")) {
-            options.add(new LocataireOption(u.getId(), u.getEmail()));
+            if (idsAjoutes.add(u.getId())) {
+                options.add(new LocataireOption(u.getId(), u.getEmail(), u.getRole().getNom()));
+            }
+        }
+        for (Candidature c : candidatureRepository.trouverAccepteesSansContrat()) {
+            Utilisateur cand = c.getCandidat();
+            if (cand.isActif() && idsAjoutes.add(cand.getId())) {
+                options.add(new LocataireOption(cand.getId(), cand.getEmail(), cand.getRole().getNom()));
+            }
+        }
+        return options;
+    }
+
+    public List<CandidatureOption> listerCandidaturesAcceptees() {
+        utilisateurCourant.verifierGestionnaire();
+        List<CandidatureOption> options = new ArrayList<>();
+        for (Candidature c : candidatureRepository.trouverAccepteesSansContrat()) {
+            Annonce annonce = c.getAnnonce();
+            Bien bien = annonce.getBien();
+            Utilisateur cand = c.getCandidat();
+            options.add(new CandidatureOption(
+                c.getId(),
+                bien.getId(),
+                bien.getReference(),
+                cand.getId(),
+                cand.getEmail(),
+                annonce.getTitre(),
+                annonce.getLoyer(),
+                annonce.getCharges(),
+                annonce.getDateDisponibilite()
+            ));
         }
         return options;
     }
@@ -178,8 +224,9 @@ public class ContratService {
             throw BusinessException.conflict("Impossible de créer un contrat sur un bien archivé.");
         }
 
+        Candidature candidature = null;
         if (request.candidatureId() != null) {
-            Candidature candidature = candidatureRepository.findById(request.candidatureId())
+            candidature = candidatureRepository.findById(request.candidatureId())
                 .orElseThrow(() -> new ResourceNotFoundException("Candidature introuvable : " + request.candidatureId()));
             if (candidature.getStatut() != StatutCandidature.ACCEPTEE) {
                 throw BusinessException.conflict("Seule une candidature acceptée peut être associée à un contrat.");
@@ -191,8 +238,33 @@ public class ContratService {
 
         Utilisateur locataire = utilisateurRepository.findById(request.locataireId())
             .orElseThrow(() -> new ResourceNotFoundException("Locataire introuvable : " + request.locataireId()));
-        if (!locataire.isActif() || !"LOCATAIRE".equals(locataire.getRole().getNom())) {
-            throw new IllegalArgumentException("L'utilisateur sélectionné doit être un locataire actif.");
+        if (!locataire.isActif()) {
+            throw new IllegalArgumentException("L'utilisateur sélectionné doit être actif.");
+        }
+        if (candidature != null
+                && (candidature.getCandidat() == null || !candidature.getCandidat().getId().equals(locataire.getId()))) {
+            throw BusinessException.conflict("Le locataire sélectionné ne correspond pas au candidat du dossier accepté.");
+        }
+
+        String roleActuel = locataire.getRole().getNom();
+        boolean candidatPromu = false;
+        if ("CANDIDAT".equals(roleActuel)) {
+            boolean dossierAccepte = (candidature != null)
+                || candidatureRepository.existsByCandidat_IdAndAnnonce_Bien_IdAndStatut(
+                    locataire.getId(), bien.getId(), StatutCandidature.ACCEPTEE
+                );
+            if (!dossierAccepte) {
+                throw new IllegalArgumentException(
+                    "Un candidat ne peut devenir locataire que s'il dispose d'une candidature acceptée pour ce bien."
+                );
+            }
+            Role roleLocataire = roleRepository.findByNom("LOCATAIRE")
+                .orElseThrow(() -> new ResourceNotFoundException("Rôle LOCATAIRE introuvable."));
+            locataire.setRole(roleLocataire);
+            locataire = utilisateurRepository.save(locataire);
+            candidatPromu = true;
+        } else if (!"LOCATAIRE".equals(roleActuel)) {
+            throw new IllegalArgumentException("L'utilisateur sélectionné doit être un locataire actif ou un candidat accepté.");
         }
 
         Contrat contrat = new Contrat();
@@ -220,8 +292,12 @@ public class ContratService {
         );
         version = versionContratRepository.save(version);
 
-        enregistrerAudit(contrat, gestionnaire, "CREATION_CONTRAT",
-            "Contrat créé en brouillon (version 1 : " + version.getDateDebut() + " au " + version.getDateFin() + ").");
+        String detailsAudit = "Contrat créé en brouillon (version 1 : "
+            + version.getDateDebut() + " au " + version.getDateFin() + ").";
+        if (candidatPromu) {
+            detailsAudit += " Candidat promu au rôle LOCATAIRE.";
+        }
+        enregistrerAudit(contrat, gestionnaire, "CREATION_CONTRAT", detailsAudit);
         publierOutbox("CONTRAT_CREE", contrat, version);
 
         return toResponse(contrat, version);

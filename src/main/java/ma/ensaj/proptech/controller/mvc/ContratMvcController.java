@@ -2,6 +2,7 @@ package ma.ensaj.proptech.controller.mvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -55,24 +56,49 @@ public class ContratMvcController {
     }
 
     @GetMapping("/nouveau")
-    public String nouveau(Model model) {
+    public String nouveau(@RequestParam(required = false) Long candidatureId, Model model) {
+        List<ContratService.CandidatureOption> candidatures = contratService.listerCandidaturesAcceptees();
         LocalDate debutDefaut = LocalDate.now().withDayOfMonth(1);
         LocalDate finDefaut = debutDefaut.plusMonths(12).minusDays(1);
+        Long bienId = null;
+        Long locataireId = null;
+        Long candIdSelectionnee = null;
+        BigDecimal loyer = null;
+        BigDecimal charges = BigDecimal.ZERO;
+
+        if (candidatureId != null) {
+            for (ContratService.CandidatureOption c : candidatures) {
+                if (c.id().equals(candidatureId)) {
+                    candIdSelectionnee = c.id();
+                    bienId = c.bienId();
+                    locataireId = c.candidatId();
+                    loyer = c.loyerAnnonce();
+                    charges = c.chargesAnnonce() != null ? c.chargesAnnonce() : BigDecimal.ZERO;
+                    if (c.dateDisponibilite() != null) {
+                        debutDefaut = c.dateDisponibilite().withDayOfMonth(1);
+                        finDefaut = debutDefaut.plusMonths(12).minusDays(1);
+                    }
+                    break;
+                }
+            }
+        }
+
         model.addAttribute(
             "form",
             new ContratCreateRequest(
                 "",
-                null,
-                null,
-                null,
+                bienId,
+                locataireId,
+                candIdSelectionnee,
                 debutDefaut,
                 finDefaut,
-                null,
-                BigDecimal.ZERO,
+                loyer,
+                charges,
                 5,
                 ""
             )
         );
+        model.addAttribute("candidaturesAcceptees", candidatures);
         return preparerFormulaireCreation(model);
     }
 
@@ -258,6 +284,9 @@ public class ContratMvcController {
     }
 
     private String preparerFormulaireCreation(Model model) {
+        if (!model.containsAttribute("candidaturesAcceptees")) {
+            model.addAttribute("candidaturesAcceptees", contratService.listerCandidaturesAcceptees());
+        }
         model.addAttribute("biens", contratService.listerBiensActifs());
         model.addAttribute("locataires", contratService.listerLocatairesActifs());
         return "contrats/formulaire";

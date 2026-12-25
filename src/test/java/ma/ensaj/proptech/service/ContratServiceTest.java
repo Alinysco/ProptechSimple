@@ -47,6 +47,7 @@ import ma.ensaj.proptech.repository.jpa.ContratRepository;
 import ma.ensaj.proptech.repository.jpa.EcheanceRepository;
 import ma.ensaj.proptech.repository.jpa.JournalAuditRepository;
 import ma.ensaj.proptech.repository.jpa.PaiementRepository;
+import ma.ensaj.proptech.repository.jpa.RoleRepository;
 import ma.ensaj.proptech.repository.jpa.UtilisateurRepository;
 import ma.ensaj.proptech.repository.jpa.VersionContratRepository;
 import ma.ensaj.proptech.security.UtilisateurCourant;
@@ -63,6 +64,7 @@ class ContratServiceTest {
     private CandidatureRepository candidatureRepository;
     private AnnonceRepository annonceRepository;
     private UtilisateurRepository utilisateurRepository;
+    private RoleRepository roleRepository;
     private OtpService otpService;
     private UtilisateurCourant utilisateurCourant;
     private OutboxService outboxService;
@@ -83,6 +85,7 @@ class ContratServiceTest {
         candidatureRepository = mock(CandidatureRepository.class);
         annonceRepository = mock(AnnonceRepository.class);
         utilisateurRepository = mock(UtilisateurRepository.class);
+        roleRepository = mock(RoleRepository.class);
         otpService = mock(OtpService.class);
         utilisateurCourant = mock(UtilisateurCourant.class);
         outboxService = mock(OutboxService.class);
@@ -90,7 +93,7 @@ class ContratServiceTest {
         contratService = new ContratService(
             contratRepository, versionRepository, echeanceRepository, paiementRepository,
             auditRepository, bienRepository, candidatureRepository, annonceRepository,
-            utilisateurRepository, otpService, utilisateurCourant, outboxService
+            utilisateurRepository, roleRepository, otpService, utilisateurCourant, outboxService
         );
 
         gestionnaire = user(1L, "gest@test.ma", "GESTIONNAIRE");
@@ -273,6 +276,84 @@ class ContratServiceTest {
 
         contratService.signer(100L);
         assertEquals(StatutAnnonce.DESACTIVEE, annoncePubliee.getStatut());
+    }
+
+    @Test
+    void creerContratAvecCandidatureAccepteePromeutCandidatEnLocataire() {
+        Utilisateur candidat = user(5L, "cand@test.ma", "CANDIDAT");
+        Role roleLocataire = new Role();
+        roleLocataire.setNom("LOCATAIRE");
+
+        Annonce annonce = new Annonce();
+        annonce.setBien(bien);
+
+        Candidature candidature = new Candidature();
+        candidature.setId(8L);
+        candidature.setStatut(StatutCandidature.ACCEPTEE);
+        candidature.setAnnonce(annonce);
+        candidature.setCandidat(candidat);
+
+        when(bienRepository.findById(10L)).thenReturn(Optional.of(bien));
+        when(candidatureRepository.findById(8L)).thenReturn(Optional.of(candidature));
+        when(utilisateurRepository.findById(5L)).thenReturn(Optional.of(candidat));
+        when(roleRepository.findByNom("LOCATAIRE")).thenReturn(Optional.of(roleLocataire));
+        when(utilisateurRepository.save(any(Utilisateur.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(contratRepository.save(any(Contrat.class))).thenAnswer(inv -> {
+            Contrat c = inv.getArgument(0);
+            c.setId(105L);
+            return c;
+        });
+        when(versionRepository.save(any(VersionContrat.class))).thenAnswer(inv -> {
+            VersionContrat v = inv.getArgument(0);
+            v.setId(205L);
+            return v;
+        });
+
+        ContratCreateRequest req = new ContratCreateRequest(
+            "CTR-PROMO-1", 10L, 5L, 8L,
+            LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31),
+            new BigDecimal("4000"), new BigDecimal("500"), 5, "Bail depuis candidature"
+        );
+
+        ContratResponse res = contratService.creer(req);
+        assertEquals(8L, res.candidatureId());
+        assertEquals("LOCATAIRE", candidat.getRole().getNom());
+        verify(utilisateurRepository).save(candidat);
+    }
+
+    @Test
+    void creerContratRefuseCandidatDifferentDeLaCandidatureOuSansCandidatureAcceptee() {
+        Utilisateur candidat = user(5L, "cand@test.ma", "CANDIDAT");
+        Utilisateur autreCandidat = user(6L, "autre@test.ma", "CANDIDAT");
+
+        Annonce annonce = new Annonce();
+        annonce.setBien(bien);
+
+        Candidature candidature = new Candidature();
+        candidature.setId(8L);
+        candidature.setStatut(StatutCandidature.ACCEPTEE);
+        candidature.setAnnonce(annonce);
+        candidature.setCandidat(candidat);
+
+        when(bienRepository.findById(10L)).thenReturn(Optional.of(bien));
+        when(candidatureRepository.findById(8L)).thenReturn(Optional.of(candidature));
+        when(utilisateurRepository.findById(6L)).thenReturn(Optional.of(autreCandidat));
+        when(candidatureRepository.existsByCandidat_IdAndAnnonce_Bien_IdAndStatut(
+            6L, 10L, StatutCandidature.ACCEPTEE)).thenReturn(false);
+
+        ContratCreateRequest reqMismatch = new ContratCreateRequest(
+            "CTR-BAD-1", 10L, 6L, 8L,
+            LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31),
+            new BigDecimal("4000"), new BigDecimal("500"), 5, "Test"
+        );
+        assertThrows(BusinessException.class, () -> contratService.creer(reqMismatch));
+
+        ContratCreateRequest reqSansDossier = new ContratCreateRequest(
+            "CTR-BAD-2", 10L, 6L, null,
+            LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31),
+            new BigDecimal("4000"), new BigDecimal("500"), 5, "Test"
+        );
+        assertThrows(IllegalArgumentException.class, () -> contratService.creer(reqSansDossier));
     }
 
     private Utilisateur user(Long id, String email, String roleNom) {
